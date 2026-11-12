@@ -500,7 +500,7 @@ async function renderHighscores (selectedDifficulty, selectedTheme) {
       }
     } catch (e) { list = [] }
   }
-  if (!list || !list.length) { hsEl.innerHTML = '<div style="padding:8px;color:#aaa">Chưa có bảng xếp hạng.</div>'; return }
+  if (!list || !list.length) { hsEl.innerHTML = '<div class="hs-empty">Chưa có bảng xếp hạng.</div>'; return }
   // limit number of displayed rows
   if (showCount && Number.isFinite(showCount)) list = list.slice(0, Math.max(1, showCount))
   // build table
@@ -573,7 +573,7 @@ function showCompleteModal (options) {
       modal.id = 'completeModal'
       modal.className = 'modal-overlay'
       modal.style.display = 'flex'
-      modal.innerHTML = '<div class="modal"><h2>Chúc mừng - Hoàn thành màn chơi</h2><div id="completeSummary" style="margin-bottom:8px">Lượt: 0 • Thời gian: 0:00 • Điểm: 0</div><div id="highscores" class="hs-list"></div><div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button id="btnStopSave">Dừng & lưu</button><button id="btnPlayAgain">Chơi lại</button><button id="btnCloseModal">Đóng</button></div></div>'
+      modal.innerHTML = '<div class="modal"><h2>Chúc mừng - Hoàn thành màn chơi</h2><div id="completeSummary">Lượt: 0 • Thời gian: 0:00 • Điểm: 0</div><div id="highscores" class="hs-list"></div><div class="hang-nut-phai"><button id="btnStopSave">Dừng & lưu</button><button id="btnPlayAgain">Chơi lại</button><button id="btnCloseModal">Đóng</button></div></div>'
       document.body.appendChild(modal)
     } catch (e) { console.warn('showCompleteModal: fallback injection failed', e) }
   }
@@ -692,7 +692,7 @@ function showCompleteModal (options) {
   if (btnNext) {
     try {
       if (!readonly && currentLevelIndex < LEVEL_FLOW.length - 1) {
-        btnNext.style.display = ''
+        btnNext.style.display = 'inline-block'
         btnNext.textContent = `Level ${currentLevelIndex + 2}`
       } else {
         btnNext.style.display = 'none'
@@ -802,7 +802,7 @@ function finalizeGame () {
         fallback.id = 'completeModal'; fallback.className = 'modal-overlay'
         fallback.style.position = 'fixed'; fallback.style.left = '0'; fallback.style.top = '0'; fallback.style.right = '0'; fallback.style.bottom = '0'
         fallback.style.display = 'flex'; fallback.style.zIndex = '10005'
-        fallback.innerHTML = '<div class="modal"><h2>Chúc mừng - Hoàn thành</h2><div id="completeSummary">Lượt: ' + state.moves + ' • Thời gian: ' + formatTime(state.elapsed) + ' • Điểm: ' + state.score + '</div><div style="margin-top:12px"><button id="btnCloseModal">Đóng</button></div></div>'
+        fallback.innerHTML = '<div class="modal"><h2>Chúc mừng - Hoàn thành</h2><div id="completeSummary">Lượt: ' + state.moves + ' • Thời gian: ' + formatTime(state.elapsed) + ' • Điểm: ' + state.score + '</div><div class="mt-12"><button id="btnCloseModal">Đóng</button></div></div>'
         document.body.appendChild(fallback)
         const btnClose = document.getElementById('btnCloseModal'); if (btnClose) { btnClose.addEventListener('click', () => { try { hideModal(fallback) } catch (e) {} }) }
       } catch (e) { console.warn('finalizeGame: failed to inject fallback modal', e) }
