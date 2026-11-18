@@ -1,10 +1,10 @@
-<img src="web/shared/logo-mark-128.webp" alt="tsudev" width="48" height="59" />
+<img src="web/shared/logo-mark-128.webp" alt="TsuDEV" width="48" height="59" />
 
 # Lật Mảnh Ghép
 
 Lật thẻ tìm cặp hình giống nhau qua nhiều cấp độ và chủ đề - rèn trí nhớ, sự tập trung và tư duy logic.
 
-Một sản phẩm của [tsudev](https://tsudev.com).
+Một sản phẩm của [TsuDEV](https://tsudev.com).
 
 - **Hạng sản phẩm**: C - ngoại tuyến (`AUTH_AND_ACCOUNT.md` mục 1): mở ra là chơi, không tài khoản, không máy chủ.
 - **Thể loại**: Trò chơi giải đố
