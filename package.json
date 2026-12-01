@@ -1,11 +1,11 @@
 {
-  "name": "@tsudev/lat-manh-ghep",
+  "name": "@tsumind/lat-manh-ghep",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "description": "Lật thẻ tìm cặp hình giống nhau qua nhiều cấp độ và chủ đề - rèn trí nhớ, sự tập trung và tư duy logic.",
   "homepage": "https://tsudev.com",
-  "author": "TsuDEV",
+  "author": "TsuMIND",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=22"
