@@ -21,6 +21,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 01/12/2026 - TM7 lên production: Pages `tsudev-lat-manh-ghep` deploy từ main (token `~/.config/tsumind/cloudflare.env`); `https://lat-manh-ghep.tsudev.com` tiêu đề `| TsuMIND`, chân trang TsuMIND, Chromium 0 CSP / 0 lỗi console. Ảnh: `docs/anh-chup/tm7-lat-manh-ghep.webp`.
 - 01/12/2026 - TM7 (phiếu 20261130-TM7 mục 9): đổi tên TsuDEV → TsuMIND, khung `tsumind-*`, kiểm tên nghiêm 0; phần chờ ở `docs/PLAN.md` Phase TM7b.
 - 12/11/2026 - Lên production https://lat-manh-ghep.tsudev.com (Cloudflare Pages `tsudev-lat-manh-ghep`, tài khoản tsudev, CNAME proxied); header CSP / HSTS / nosniff / X-Frame-Options đúng `_headers`, og-image / favicon / manifest 200, chơi thử Chromium không lỗi. Deploy lại: `README.md` của `tsudev-game-kit` mục "Triển khai".
 - 12/11/2026 - CSP bỏ `'unsafe-inline'` (script-src + style-src): 2 khối `<style>` -> `web/game.css` + `web/game-sau.css`, `style=""` (HTML + chuỗi `innerHTML`) -> lớp CSS, nạp `src/game.js` trực tiếp bằng `<script type="module">`, fallback bảng xếp hạng -> `src/du-phong-bxh.js`. Kiểm Chromium headless (CSP thật qua `tools/serve.mjs`) khi chơi: 0 vi phạm, 0 lỗi console; computed style khớp bản cũ.
