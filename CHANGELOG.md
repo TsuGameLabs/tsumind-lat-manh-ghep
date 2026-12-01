@@ -4,6 +4,9 @@
 
 ## [Chưa phát hành]
 
+### Đổi
+- Đổi tên TsuDEV → TsuMIND (TM7, 01/12/2026): khung `tsumind-*` (chân trang, lõi game, biểu tượng TsuMIND), `<head>` sinh bởi `chuan-hoa-tsumind.py` (tiêu đề `| TsuMIND`), README / giấy phép / `package.json` `@tsumind/*`, kiểm tên nghiêm thoát 0 (ngoại lệ ở `allowlist-legacy.txt`). Tên miền giữ `*.tsudev.com` tới khi `tsumind.com` trả 200 (`docs/PLAN.md` Phase TM7b).
+
 ### Bảo mật
 - CSP bỏ `'unsafe-inline'` (script-src + style-src) (12/11/2026): 2 khối `<style>` -> `web/game.css` + `web/game-sau.css`, `style=""` (HTML + chuỗi `innerHTML`) -> lớp CSS, nạp `src/game.js` trực tiếp bằng `<script type="module">`, fallback bảng xếp hạng -> `src/du-phong-bxh.js`.
 - `kiem-tra` (khung): chặn `'unsafe-inline'` trong `_headers`, `<script>` / `<style>` / `style=""` / `on*=""` nội tuyến
