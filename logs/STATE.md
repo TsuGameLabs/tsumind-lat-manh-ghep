@@ -21,6 +21,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 01/12/2026 - TM7b B9 (phiếu game-kit 20261201-TM7H): tên miền chính `https://lat-manh-ghep.tsumind.com` (canonical / og / og-image), khung đồng bộ game-kit 217011c, deploy Pages `tsudev-lat-manh-ghep`; `lat-manh-ghep.tsudev.com` giữ song song tới TM11.
 - 01/12/2026 - TM7 lên production: Pages `tsudev-lat-manh-ghep` deploy từ main (token `~/.config/tsumind/cloudflare.env`); `https://lat-manh-ghep.tsudev.com` tiêu đề `| TsuMIND`, chân trang TsuMIND, Chromium 0 CSP / 0 lỗi console. Ảnh: `docs/anh-chup/tm7-lat-manh-ghep.webp`.
 - 01/12/2026 - TM7 (phiếu 20261130-TM7 mục 9): đổi tên TsuDEV → TsuMIND, khung `tsumind-*`, kiểm tên nghiêm 0; phần chờ ở `docs/PLAN.md` Phase TM7b.
 - 12/11/2026 - Lên production https://lat-manh-ghep.tsudev.com (Cloudflare Pages `tsudev-lat-manh-ghep`, tài khoản tsudev, CNAME proxied); header CSP / HSTS / nosniff / X-Frame-Options đúng `_headers`, og-image / favicon / manifest 200, chơi thử Chromium không lỗi. Deploy lại: `README.md` của `tsudev-game-kit` mục "Triển khai".
