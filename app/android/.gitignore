@@ -1,0 +1,16 @@
+# LỆCH CÓ CHỦ ĐÍCH so với mẫu Flutter: COMMIT bộ wrapper Gradle (gradlew, gradle-wrapper.jar) - thiếu thì runner CI
+# đứng với `./gradlew: No such file or directory` (bài học TsuLich 13/12/2026). Wrapper ghim checksum ở gradle-wrapper.properties.
+/.gradle
+/captures/
+/local.properties
+GeneratedPluginRegistrant.java
+.cxx/
+
+# Remember to never publicly share your keystore.
+# See https://flutter.dev/to/reference-keystore
+key.properties
+**/*.keystore
+**/*.jks
+
+# .gitignore gốc (khung game-kit) loại *.jar; mở lại riêng wrapper.
+!gradle/wrapper/gradle-wrapper.jar

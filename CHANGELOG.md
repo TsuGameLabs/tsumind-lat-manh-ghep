@@ -4,6 +4,12 @@
 
 ## [Chưa phát hành]
 
+### Thêm
+- App Android `app/` (Flutter 3.50.3, `com.tsumind.latmanhghep`, ADR-0002 game-kit Phase G1): 7 cấp giữ từ bản web (2x3 tới
+  6x6), 4 chủ đề thẻ vẽ bằng Flutter (động vật, trái cây, con số, hình khối), thẻ lật 3D, thưởng chuỗi khớp liên tiếp, 3 sao theo
+  số lượt, mở khoá cấp, kỷ lục 10 lượt tốt nhất mỗi cấp, tạm dừng/tự dừng khi rời app, hướng dẫn lần đầu, cài đặt âm thanh/rung/
+  giảm chuyển động/Sáng-Tối, không quyền mạng. 14 test (10 luật chơi + 4 giao diện). CI `android.yml`.
+
 ### Đổi
 - Đổi tên TsuDEV → TsuMIND (TM7, 01/12/2026): khung `tsumind-*` (chân trang, lõi game, biểu tượng TsuMIND), `<head>` sinh bởi `chuan-hoa-tsumind.py` (tiêu đề `| TsuMIND`), README / giấy phép / `package.json` `@tsumind/*`, kiểm tên nghiêm thoát 0 (ngoại lệ ở `allowlist-legacy.txt`). Tên miền giữ `*.tsudev.com` tới khi `tsumind.com` trả 200 (`docs/PLAN.md` Phase TM7b).
 
