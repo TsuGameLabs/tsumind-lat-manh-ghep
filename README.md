@@ -29,7 +29,7 @@ flutter build apk --release --split-per-abi --target-platform android-arm,androi
 | Luật chơi Dart thuần (không Flutter) | `app/lib/loi/` - 7 cấp `cap_do.dart`, ván chơi `van_choi.dart` |
 | Giao diện | `app/lib/giao_dien/` - màn chơi, thẻ lật 3D, chọn cấp, chủ đề, kỷ lục |
 | Khung chung (chép từ game-kit, KHÔNG sửa) | `app/goi/tsumind_game_kit/` |
-| CI | `.github/workflows/android.yml` - phân tích, test, APK tách ABI + AAB, kiểm quyền, kích thước ≤ 15 MiB |
+| CI | `.github/workflows/android.yml` - phân tích, test, APK tách ABI + AAB, kiểm quyền, tải ≤ 10 MiB |
 
 ## Bản web cũ (chờ thay bằng trang giới thiệu)
 
