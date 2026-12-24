@@ -14,3 +14,5 @@ key.properties
 
 # .gitignore gốc (khung game-kit) loại *.jar; mở lại riêng wrapper.
 !gradle/wrapper/gradle-wrapper.jar
+# Chỉ dựng trên Linux/CI; flutter build sinh lại tệp này.
+/gradlew.bat
