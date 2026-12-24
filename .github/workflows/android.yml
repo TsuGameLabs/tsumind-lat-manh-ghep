@@ -49,7 +49,8 @@ jobs:
         with:
           channel: stable
           flutter-version: 3.50.3
-          cache: true
+          # KHÔNG bật cache: action gọi actions/cache theo thẻ, org TsuGameLabs buộc mọi action ghim SHA nên job bị chặn.
+          cache: false
 
       - name: Cài phụ thuộc
         run: flutter pub get
