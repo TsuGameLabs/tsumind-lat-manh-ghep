@@ -11,7 +11,27 @@ Một sản phẩm của [TsuMIND](https://tsudev.com) (thương hiệu trò ch�
 - **Tên miền**: https://lat-manh-ghep.tsumind.com (Cloudflare Pages `tsudev-lat-manh-ghep`; `lat-manh-ghep.tsudev.com` vẫn chạy song song tới TM11) <!-- TMNC-EXCEPTION: tên miền cũ song song + tên Pages project đang chạy (D-07) -->
 - **Repo**: `TsuGameLabs/tsumind-lat-manh-ghep` (private) - danh mục chung ở `TsuGameLabs/tsumind-game-kit`.
 
-## Chạy trong 5 phút
+## App Android (ADR-0002 game-kit: app cài đặt, Android trước)
+
+Từ 25/12/2026 trò chơi phát hành bằng **app Android** (`app/`, Flutter 3.50.3); bản chơi trên trình duyệt sẽ thay bằng trang
+giới thiệu (Phase G2 game-kit). App không có quyền mạng, không quảng cáo, không thu thập dữ liệu.
+
+```bash
+cd app
+flutter pub get
+flutter analyze --fatal-infos && flutter test          # lõi luật chơi + giao diện
+flutter run                                            # máy thật / giả lập Android 7.0+
+flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
+```
+
+| Phần | Nơi |
+| --- | --- |
+| Luật chơi Dart thuần (không Flutter) | `app/lib/loi/` - 7 cấp `cap_do.dart`, ván chơi `van_choi.dart` |
+| Giao diện | `app/lib/giao_dien/` - màn chơi, thẻ lật 3D, chọn cấp, chủ đề, kỷ lục |
+| Khung chung (chép từ game-kit, KHÔNG sửa) | `app/goi/tsumind_game_kit/` |
+| CI | `.github/workflows/android.yml` - phân tích, test, APK tách ABI + AAB, kiểm quyền, tải ≤ 10 MiB |
+
+## Bản web cũ (chờ thay bằng trang giới thiệu)
 
 Yêu cầu: Node >= 22, `gitleaks` (hook pre-commit bắt buộc), bash.
 
