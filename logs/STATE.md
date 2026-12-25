@@ -14,8 +14,6 @@
   Còn: chơi thử trên máy thật/giả lập, đo khởi động lạnh và khung hình (ADR-0002 mục 3.3), ảnh chụp app cho trang giới thiệu, khoá ký phát hành (chủ dự án).
 > Kế hoạch chung của mảng game (CSP, deploy, danh mục, token): `../tsudev-game-kit/logs/handover/20261112-02_ban-giao-gd3-gd5-mang-tro-choi.md`.
 
-- [ ] Đưa game vào trang danh mục sản phẩm ở tsudev.com (cần phiên repo `tsudev`).
-- [ ] Chuyển màu cứng trong CSS của game sang token tsudev (`DESIGN_SYSTEM.md`).
 
 ## Đang thực hiện
 
@@ -24,6 +22,9 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 26/12/2026 - Gỡ `web/` (ADR-0003 game-kit mục 4.4): APK 1.0.0 đã phát hành (`TsuGameLabs/tsumind-lat-manh-ghep-releases`), tên miền cũ
+  301 về `https://game.tsumind.com/lat-manh-ghep/`; khung đồng bộ bản chấp nhận repo chỉ còn app. Pages `tsudev-lat-manh-ghep` GIỮ (chủ dự án gỡ
+  sau 12 tháng). Bỏ 2 việc web cũ (danh mục tsudev.com, màu CSS sang token) - không còn web.
 - 01/12/2026 - TM7b B9 (phiếu game-kit 20261201-TM7H): tên miền chính `https://lat-manh-ghep.tsumind.com` (canonical / og / og-image), khung đồng bộ game-kit 217011c, deploy Pages `tsudev-lat-manh-ghep`; `lat-manh-ghep.tsudev.com` giữ song song tới TM11.
 - 01/12/2026 - TM7 lên production: Pages `tsudev-lat-manh-ghep` deploy từ main (token `~/.config/tsumind/cloudflare.env`); `https://lat-manh-ghep.tsudev.com` tiêu đề `| TsuMIND`, chân trang TsuMIND, Chromium 0 CSP / 0 lỗi console. Ảnh: `docs/anh-chup/tm7-lat-manh-ghep.webp`.
 - 01/12/2026 - TM7 (phiếu 20261130-TM7 mục 9): đổi tên TsuDEV → TsuMIND, khung `tsumind-*`, kiểm tên nghiêm 0; phần chờ ở `docs/PLAN.md` Phase TM7b.

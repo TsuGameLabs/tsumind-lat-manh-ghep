@@ -4,14 +4,13 @@
   "private": true,
   "type": "module",
   "description": "Lật thẻ tìm cặp hình giống nhau qua nhiều cấp độ và chủ đề - rèn trí nhớ, sự tập trung và tư duy logic.",
-  "homepage": "https://tsudev.com",
+  "homepage": "https://game.tsumind.com/lat-manh-ghep/",
   "author": "TsuMIND",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "dev": "node tools/serve.mjs web 4100",
     "kiem-tra": "node tools/kiem-tra.mjs --day-du",
     "check-standards": "./scripts/check-standards.sh",
     "prepare": "git config core.hooksPath .githooks"
