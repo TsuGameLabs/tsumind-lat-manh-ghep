@@ -10,7 +10,7 @@ const thongTinGame = ThongTinGame(
   phienBan: '1.0.0',
   logo: 'assets/logo.png',
   mauNhan: Color(0xFF1F4E8C),
-  trangWeb: 'lat-manh-ghep.tsumind.com',
+  trangWeb: 'game.tsumind.com/lat-manh-ghep/',
   cachChoi: [
     ('Lật hai thẻ', 'Chạm vào một thẻ để lật, rồi chạm thẻ thứ hai. Mỗi lần lật hai thẻ là một lượt.', Icons.touch_app_rounded),
     ('Tìm cặp giống nhau', 'Hai thẻ giống nhau thì giữ ngửa và được điểm. Khác nhau thì tự úp lại - hãy nhớ vị trí của chúng.', Icons.join_inner_rounded),
