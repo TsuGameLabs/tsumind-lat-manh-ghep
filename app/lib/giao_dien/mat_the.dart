@@ -92,11 +92,22 @@ final dsChuDe = <ChuDeThe>[
   ),
 ];
 
+/// Màu mặt lưng thẻ và màu nhuộm nền theo chủ đề.
+Color mauLung(String id) => switch (id) {
+      'dong-vat' => const Color(0xFF2B7A4B),
+      'trai-cay' => const Color(0xFFC2483A),
+      'con-so' => const Color(0xFF2F5FC4),
+      _ => const Color(0xFF7448C2),
+    };
+
 ChuDeThe chuDeTheoId(String id) => dsChuDe.firstWhere((c) => c.id == id, orElse: () => dsChuDe.first);
 
 /// Vẽ mặt ngửa của thẻ.
 class VeMatThe extends StatelessWidget {
-  const VeMatThe({super.key, required this.chuDe, required this.chiSo});
+  const VeMatThe({super.key, required this.chuDe, required this.chiSo, this.coNen = true});
+
+  /// false: chỉ vẽ hình, dùng trên mảnh ghép đã có màu riêng.
+  final bool coNen;
   final ChuDeThe chuDe;
   final int chiSo;
 
@@ -107,7 +118,7 @@ class VeMatThe extends StatelessWidget {
     return LayoutBuilder(builder: (context, c) {
       final co = min(c.maxWidth, c.maxHeight);
       return DecoratedBox(
-        decoration: BoxDecoration(color: nen, borderRadius: BorderRadius.circular(co * 0.14)),
+        decoration: BoxDecoration(color: coNen ? nen : null, borderRadius: BorderRadius.circular(co * 0.14)),
         child: Center(
           child: switch (mat) {
             MatChu(:final chu, :final laSo) => Text(
@@ -117,7 +128,8 @@ class VeMatThe extends StatelessWidget {
                   fontSize: co * (laSo ? 0.46 : 0.56),
                   height: 1,
                   fontWeight: FontWeight.w800,
-                  color: laSo ? Colors.white : null,
+                  color: laSo ? (coNen ? Colors.white : const Color(0xFF14264F)) : null,
+                  fontFamilyFallback: const ['NotoColorEmoji'], // máy Android tự có; ảnh chụp trong flutter test nạp thêm
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),

@@ -28,3 +28,9 @@ Nguồn: TsuGameLabs/tsumind-game-kit `docs/adr/0002-tro-choi-la-app-android-tru
 - [x] Gỡ `web/` (26/12/2026, ADR-0003 game-kit mục 4.4 thay kế hoạch trang ở từng repo): trang giới thiệu ở `game.tsumind.com/lat-manh-ghep/`, giữ trong lịch sử git.
 - [ ] Cổng phát hành (ADR-0002 mục 3.4): chơi thử trên máy thật/giả lập, ảnh chụp app thật, `app-integrity.json` `platforms: ["android"]`,
       ghi ngày đạt cổng vào `docs/ARCHITECTURE.md`. Khoá ký phát hành: chỉ chủ dự án (Environment duyệt tay).
+
+## Phase G8 - Giao diện riêng, bản 1.1.0 (phiếu game-kit BG-0043, chủ dự án duyệt 29/12/2026)
+
+- [x] Giao diện mảnh ghép + test: 5 cỡ màn x 3 cỡ chữ, vùng chạm, nhãn trợ năng, giảm chuyển động (29/12/2026).
+- [ ] Máy thật (chủ dự án): khởi động lạnh ≤ 2 giây, 60 khung hình/giây, TalkBack.
+- [ ] Chủ dự án ký + đăng 1.1.0, rồi ảnh mới lên `game.tsumind.com`.

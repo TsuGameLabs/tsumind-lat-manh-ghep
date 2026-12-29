@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../loi/van_choi.dart';
+import 'manh_ghep.dart';
 import 'mat_the.dart';
 
 /// Một thẻ: hoạt ảnh lật quanh trục dọc có phối cảnh, mặt sau mang hoa văn thương hiệu, thẻ đã khớp mờ nhẹ + dấu tích.
@@ -88,7 +89,11 @@ class _TheBaiState extends State<TheBai> with TickerProviderStateMixin {
                       ..rotateY(goc),
                     child: AnimatedOpacity(
                       duration: const Duration(milliseconds: 250),
-                      opacity: daKhop ? 0.55 : 1,
+                      opacity: daKhop ? 0.62 : 1,
+                      child: AnimatedScale(
+                        duration: widget.thoiLuongLat,
+                        curve: Curves.easeOutBack,
+                        scale: daKhop ? 0.9 : 1,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(14),
@@ -110,7 +115,8 @@ class _TheBaiState extends State<TheBai> with TickerProviderStateMixin {
                                     ),
                                 ]),
                               )
-                            : _MatSau(mau: mau.primary),
+                            : _MatSau(mau: mauLung(widget.chuDe.id)),
+                      ),
                       ),
                     ),
                   ),
@@ -161,25 +167,9 @@ class _HoaVan extends CustomPainter {
         canvas.drawCircle(Offset(x, y), b * 0.12, cham);
       }
     }
-    final m = min(s.width, s.height) * 0.34;
-    final c = s.center(Offset.zero);
-    final vien = Paint()
-      ..color = Colors.white.withValues(alpha: 0.85)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = max(2, m * 0.09)
-      ..strokeJoin = StrokeJoin.round;
-    final o = Rect.fromCenter(center: c, width: m, height: m);
-    final path = Path()
-      ..moveTo(o.left, o.top)
-      ..lineTo(o.center.dx - m * 0.14, o.top)
-      ..arcToPoint(Offset(o.center.dx + m * 0.14, o.top), radius: Radius.circular(m * 0.15), clockwise: false)
-      ..lineTo(o.right, o.top)
-      ..lineTo(o.right, o.center.dy - m * 0.14)
-      ..arcToPoint(Offset(o.right, o.center.dy + m * 0.14), radius: Radius.circular(m * 0.15))
-      ..lineTo(o.right, o.bottom)
-      ..lineTo(o.left, o.bottom)
-      ..close();
-    canvas.drawPath(path, vien);
+    final m = min(s.width, s.height) * 0.42;
+    final o = Rect.fromCenter(center: s.center(Offset(-m * 0.06, m * 0.06)), width: m, height: m);
+    canvas.drawPath(HinhManh(const (1, 1, -1, -1), num: m * 0.34).getOuterPath(o), Paint()..color = Colors.white.withValues(alpha: 0.9));
   }
 
   @override
