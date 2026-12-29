@@ -10,6 +10,7 @@
 - Giao diện riêng (phiếu game-kit BG-0043): nền, tranh mở đầu tự lật, menu, chọn cấp và thanh tiến độ đều là mảnh ghép cài vào nhau.
 - Bàn thẻ co giãn lấp chỗ trống; mặt lưng thẻ và nền đổi màu theo chủ đề.
 - Khi chơi cho biết còn bao nhiêu lượt để giữ mức sao.
+- Chủ đề Hình khối có thêm kiểu rỗng và có chấm để phân biệt không cần nhìn màu.
 
 ### Sửa
 - Chế độ Tối: chữ và nút màu nhấn đạt tương phản 4,5:1. Cỡ chữ hệ thống 2,0 không còn tràn. Biểu tượng thanh trạng thái đọc được.
