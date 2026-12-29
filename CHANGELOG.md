@@ -4,6 +4,18 @@
 
 ## [Chưa phát hành]
 
+## [1.1.0] - chờ ký và đăng
+
+### Đổi
+- Giao diện riêng (phiếu game-kit BG-0043): nền, tranh mở đầu tự lật, menu, chọn cấp và thanh tiến độ đều là mảnh ghép cài vào nhau.
+- Bàn thẻ co giãn lấp chỗ trống; mặt lưng thẻ và nền đổi màu theo chủ đề.
+- Khi chơi cho biết còn bao nhiêu lượt để giữ mức sao.
+- Chủ đề Hình khối có thêm kiểu rỗng và có chấm để phân biệt không cần nhìn màu.
+
+### Sửa
+- Chế độ Tối: chữ và nút màu nhấn đạt tương phản 4,5:1. Cỡ chữ hệ thống 2,0 không còn tràn. Biểu tượng thanh trạng thái đọc được.
+- Cấp đang khoá đọc được tên và kích thước (trước quá mờ).
+
 ### Thêm
 - App Android `app/` (Flutter 3.50.3, `com.tsumind.latmanhghep`, ADR-0002 game-kit Phase G1): 7 cấp giữ từ bản web (2x3 tới
   6x6), 4 chủ đề thẻ vẽ bằng Flutter (động vật, trái cây, con số, hình khối), thẻ lật 3D, thưởng chuỗi khớp liên tiếp, 3 sao theo

@@ -26,10 +26,16 @@ class MatChu extends MatThe {
 }
 
 class MatHinh extends MatThe {
-  const MatHinh(this.hinh, this.mau);
+  const MatHinh(this.hinh, this.mau, [this.kieu = KieuHinh.dac]);
   final HinhKhoi hinh;
   final Color mau;
+  final KieuHinh kieu;
 }
+
+/// Cùng một hình thì khác kiểu tô, để người mù màu vẫn phân biệt được.
+enum KieuHinh { dac, rong, cham }
+
+const _tenKieu = {KieuHinh.dac: '', KieuHinh.rong: ' rỗng', KieuHinh.cham: ' có chấm'};
 
 enum HinhKhoi { tron, vuong, tamGiac, ngoiSao, thoi, lucGiac, tim, chuThap }
 
@@ -86,17 +92,31 @@ final dsChuDe = <ChuDeThe>[
     mat: [
       // 8 hình x màu, chọn 18 tổ hợp dễ phân biệt (không lặp màu trong cùng hình).
       for (var i = 0; i < 18; i++)
-        ('${_tenHinh[HinhKhoi.values[i % 8]]} ${_tenMau[(i * 5) % 18]}', MatHinh(HinhKhoi.values[i % 8], _mauSac[(i * 5) % 18])),
+        (
+          '${_tenHinh[HinhKhoi.values[i % 8]]} ${_tenMau[(i * 5) % 18]}${_tenKieu[KieuHinh.values[i ~/ 8]]}',
+          MatHinh(HinhKhoi.values[i % 8], _mauSac[(i * 5) % 18], KieuHinh.values[i ~/ 8]),
+        ),
     ],
     mauNen: const [Color(0xFFF8FAFC)],
   ),
 ];
 
+/// Màu mặt lưng thẻ và màu nhuộm nền theo chủ đề.
+Color mauLung(String id) => switch (id) {
+      'dong-vat' => const Color(0xFF2B7A4B),
+      'trai-cay' => const Color(0xFFC2483A),
+      'con-so' => const Color(0xFF2F5FC4),
+      _ => const Color(0xFF7448C2),
+    };
+
 ChuDeThe chuDeTheoId(String id) => dsChuDe.firstWhere((c) => c.id == id, orElse: () => dsChuDe.first);
 
 /// Vẽ mặt ngửa của thẻ.
 class VeMatThe extends StatelessWidget {
-  const VeMatThe({super.key, required this.chuDe, required this.chiSo});
+  const VeMatThe({super.key, required this.chuDe, required this.chiSo, this.coNen = true});
+
+  /// false: chỉ vẽ hình, dùng trên mảnh ghép đã có màu riêng.
+  final bool coNen;
   final ChuDeThe chuDe;
   final int chiSo;
 
@@ -107,7 +127,7 @@ class VeMatThe extends StatelessWidget {
     return LayoutBuilder(builder: (context, c) {
       final co = min(c.maxWidth, c.maxHeight);
       return DecoratedBox(
-        decoration: BoxDecoration(color: nen, borderRadius: BorderRadius.circular(co * 0.14)),
+        decoration: BoxDecoration(color: coNen ? nen : null, borderRadius: BorderRadius.circular(co * 0.14)),
         child: Center(
           child: switch (mat) {
             MatChu(:final chu, :final laSo) => Text(
@@ -117,12 +137,13 @@ class VeMatThe extends StatelessWidget {
                   fontSize: co * (laSo ? 0.46 : 0.56),
                   height: 1,
                   fontWeight: FontWeight.w800,
-                  color: laSo ? Colors.white : null,
+                  color: laSo ? (coNen ? Colors.white : const Color(0xFF14264F)) : null,
+                  fontFamilyFallback: const ['NotoColorEmoji'], // máy Android tự có; ảnh chụp trong flutter test nạp thêm
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
-            MatHinh(:final hinh, :final mau) =>
-              CustomPaint(size: Size.square(co * 0.62), painter: _VeHinh(hinh, mau)),
+            MatHinh(:final hinh, :final mau, :final kieu) =>
+              CustomPaint(size: Size.square(co * 0.62), painter: _VeHinh(hinh, mau, kieu)),
           },
         ),
       );
@@ -131,9 +152,10 @@ class VeMatThe extends StatelessWidget {
 }
 
 class _VeHinh extends CustomPainter {
-  _VeHinh(this.hinh, this.mau);
+  _VeHinh(this.hinh, this.mau, this.kieu);
   final HinhKhoi hinh;
   final Color mau;
+  final KieuHinh kieu;
 
   @override
   void paint(Canvas canvas, Size s) {
@@ -151,33 +173,54 @@ class _VeHinh extends CustomPainter {
       return path..close();
     }
 
+    void ve(Path d) {
+      if (kieu != KieuHinh.rong) {
+        canvas.drawPath(d, p);
+        if (kieu == KieuHinh.cham) canvas.drawCircle(c + Offset(0, hinh == HinhKhoi.tamGiac ? r * 0.16 : 0), r * 0.2, Paint()..color = Colors.white);
+        return;
+      }
+      // Rỗng: nét nằm trong hình để không to hơn bản đặc.
+      canvas
+        ..save()
+        ..clipPath(d)
+        ..drawPath(
+          d,
+          Paint()
+            ..color = mau
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = r * (hinh == HinhKhoi.chuThap || hinh == HinhKhoi.ngoiSao ? 0.3 : 0.5),
+        )
+        ..restore();
+    }
+
     switch (hinh) {
       case HinhKhoi.tron:
-        canvas.drawCircle(c, r, p);
+        ve(Path()..addOval(Rect.fromCircle(center: c, radius: r)));
       case HinhKhoi.vuong:
-        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCircle(center: c, radius: r * 0.88), Radius.circular(r * 0.18)), p);
+        ve(Path()..addRRect(RRect.fromRectAndRadius(Rect.fromCircle(center: c, radius: r * 0.88), Radius.circular(r * 0.18))));
       case HinhKhoi.tamGiac:
-        canvas.drawPath(da(3, r, xoay: -pi / 2)..shift(Offset(0, r * 0.12)), p);
+        ve(da(3, r).shift(Offset(0, r * 0.12)));
       case HinhKhoi.ngoiSao:
-        canvas.drawPath(da(5, r, rTrong: r * 0.45), p);
+        ve(da(5, r, rTrong: r * 0.45));
       case HinhKhoi.thoi:
-        canvas.drawPath(da(4, r), p);
+        ve(da(4, r));
       case HinhKhoi.lucGiac:
-        canvas.drawPath(da(6, r, xoay: 0), p);
+        ve(da(6, r, xoay: 0));
       case HinhKhoi.tim:
         final path = Path()
           ..moveTo(w / 2, h * 0.92)
           ..cubicTo(-w * 0.15, h * 0.45, w * 0.2, -h * 0.1, w / 2, h * 0.25)
           ..cubicTo(w * 0.8, -h * 0.1, w * 1.15, h * 0.45, w / 2, h * 0.92)
           ..close();
-        canvas.drawPath(path, p);
+        ve(path);
       case HinhKhoi.chuThap:
         final t = w * 0.32;
-        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: c, width: w, height: t), Radius.circular(t * 0.25)), p);
-        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: c, width: t, height: h), Radius.circular(t * 0.25)), p);
+        Path thanh(double rong, double cao) =>
+            Path()..addRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: c, width: rong, height: cao), Radius.circular(t * 0.25)));
+        ve(Path.combine(PathOperation.union, thanh(w, t), thanh(t, h)));
     }
   }
 
   @override
-  bool shouldRepaint(_VeHinh old) => old.hinh != hinh || old.mau != mau;
+  bool shouldRepaint(_VeHinh old) => old.hinh != hinh || old.mau != mau || old.kieu != kieu;
 }

@@ -6,6 +6,7 @@ import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
 import '../loi/cap_do.dart';
 import '../loi/van_choi.dart';
+import 'manh_ghep.dart';
 import 'mat_the.dart';
 import 'the_bai.dart';
 import 'tuy_chon.dart';
@@ -169,7 +170,6 @@ class _ManChoiState extends State<ManChoi> {
 
   @override
   Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
     return TuTamDung(
       khiAn: () {
         if (_van.daBatDau && !_van.xong && !_tamDung && !_dangMoHop) unawaited(_moTamDung());
@@ -179,40 +179,28 @@ class _ManChoiState extends State<ManChoi> {
         onPopInvokedWithResult: (daPop, _) {
           if (!daPop) unawaited(_moTamDung());
         },
-        child: Scaffold(
-          appBar: AppBar(
-            title: Column(
-              children: [
-                Text('Cấp ${_cap + 1} · ${_c.ten}'),
-                Text('${_c.hang} x ${_c.cot} · ${_chuDe.ten}', style: tt.bodySmall),
+        child: NenGhep(
+          nhuom: mauLung(_chuDe.id),
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            appBar: AppBar(
+              title: Text('Cấp ${_cap + 1} · ${_c.ten}'),
+              actions: [
+                IconButton(tooltip: 'Tạm dừng', onPressed: _van.daBatDau && !_van.xong ? _moTamDung : null, icon: const Icon(Icons.pause_rounded)),
               ],
             ),
-            actions: [
-              IconButton(tooltip: 'Tạm dừng', onPressed: _van.daBatDau && !_van.xong ? _moTamDung : null, icon: const Icon(Icons.pause_rounded)),
-            ],
-          ),
-          body: SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      OSoLieu(nhan: 'Điểm', giaTri: '${_van.diem}', bieuTuong: Icons.emoji_events_outlined),
-                      OSoLieu(nhan: 'Lượt', giaTri: '${_van.luot}', bieuTuong: Icons.touch_app_outlined),
-                      OSoLieu(nhan: 'Cặp', giaTri: '${_van.soCapDaKhop}/${_c.soCap}', bieuTuong: Icons.grid_view_rounded),
-                      OSoLieu(nhan: 'Giờ', giaTri: dinhDangGiay(_giay), bieuTuong: Icons.timer_outlined),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                    child: LayoutBuilder(builder: (context, k) => _luoi(k.biggest)),
-                  ),
-                ),
-              ],
+            body: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                child: Column(children: [
+                  // Chữ quá lớn ở đây làm thẻ 6x6 nhỏ dưới 48 dp.
+                  MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: _thongTin()),
+                  const SizedBox(height: 10),
+                  ThanhManh(tong: _c.soCap, xong: _van.soCapDaKhop),
+                  const SizedBox(height: 12),
+                  Expanded(child: LayoutBuilder(builder: (context, k) => _luoi(k.biggest))),
+                ]),
+              ),
             ),
           ),
         ),
@@ -220,25 +208,61 @@ class _ManChoiState extends State<ManChoi> {
     );
   }
 
-  /// Chọn hướng lưới và cỡ thẻ để thẻ lớn nhất có thể trong vùng còn lại (thẻ tỉ lệ 4:5).
+  /// Sao còn giữ được (tính cả số lượt tối thiểu để ghép nốt), số lượt còn lại cho mức sao đó, điểm và giờ.
+  Widget _thongTin() {
+    final mau = MauGhep.cua(context);
+    final canThem = _c.soCap - _van.soCapDaKhop;
+    final sao = _c.saoTheoLuot(_van.luot + canThem);
+    final con = switch (sao) { 3 => _c.luot3Sao - _van.luot, 2 => _c.luot2Sao - _van.luot, _ => null };
+    final chu = TextStyle(color: mau.chu, fontWeight: FontWeight.w700, fontSize: 14, fontFeatures: const [FontFeature.tabularFigures()]);
+    return DecoratedBox(
+      decoration: BoxDecoration(color: mau.the, borderRadius: BorderRadius.circular(16), border: Border.all(color: mau.vachNen, width: 2)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(children: [
+          Expanded(
+            flex: 5,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              HangSao(sao: sao, co: 24),
+              Text(con == null ? 'Lượt ${_van.luot}' : 'Còn $con lượt cho $sao sao', style: chu),
+            ]),
+          ),
+          Expanded(flex: 3, child: _so('Điểm', '${_van.diem}', chu)),
+          Expanded(flex: 3, child: _so('Giờ', dinhDangGiay(_giay), chu)),
+        ]),
+      ),
+    );
+  }
+
+  Widget _so(String nhan, String so, TextStyle chu) => Semantics(
+        label: '$nhan $so',
+        excludeSemantics: true,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(children: [Text(so, style: chu.copyWith(fontSize: 22, fontWeight: FontWeight.w900, height: 1.1)), Text(nhan, style: chu)]),
+        ),
+      );
+
+  /// Chọn hướng lưới và cỡ thẻ để thẻ phủ kín vùng còn lại; tỉ lệ rộng/cao của thẻ co giãn từ 0,68 tới 1.
   Widget _luoi(Size vung) {
     const khe = 8.0;
-    const tiLe = 0.8; // rộng / cao
-    ({int hang, int cot, double rong}) thu(int h, int c) {
-      final rTheoRong = (vung.width - khe * (c - 1)) / c;
-      final rTheoCao = ((vung.height - khe * (h - 1)) / h) * tiLe;
-      return (hang: h, cot: c, rong: max(0, min(rTheoRong, rTheoCao)));
+    ({int hang, int cot, double rong, double cao}) thu(int h, int c) {
+      var rong = max(0.0, (vung.width - khe * (c - 1)) / c);
+      var cao = max(0.0, (vung.height - khe * (h - 1)) / h);
+      rong = min(rong, cao);
+      cao = min(cao, rong / 0.68);
+      return (hang: h, cot: c, rong: rong, cao: cao);
     }
 
     final doc = thu(_c.hang, _c.cot);
     final ngang = thu(_c.cot, _c.hang);
-    final b = ngang.rong > doc.rong ? ngang : doc;
-    final rong = b.rong;
-    final cao = rong / tiLe;
+    final b = ngang.rong * ngang.cao > doc.rong * doc.cao ? ngang : doc;
+    // Trừ một phần rất nhỏ để sai số cộng dồn không đẩy thẻ cuối xuống hàng dưới.
+    final rong = max(0.0, b.rong - 0.01), cao = b.cao;
     final thoiLuong = _thoiLuongLat;
     return Center(
       child: SizedBox(
-        width: rong * b.cot + khe * (b.cot - 1),
+        width: b.rong * b.cot + khe * (b.cot - 1),
         height: cao * b.hang + khe * (b.hang - 1),
         child: Wrap(
           spacing: khe,
