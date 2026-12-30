@@ -122,4 +122,29 @@ void main() {
     expect(v.cham(-1), SuKien.boQua);
     expect(v.cham(999), SuKien.boQua);
   });
+
+  test('hai người: khớp thì giữ lượt, sai thì đổi lượt, đếm cặp riêng, có người thắng', () {
+    final v = VanChoi(dsCapDo[0], hatGiong: 7, haiNguoi: true);
+    int doi(int i) => [for (var k = 0; k < v.the.length; k++) k].firstWhere((k) => k != i && v.the[k].mat == v.the[i].mat);
+    v
+      ..cham(0)
+      ..cham(doi(0));
+    expect(v.nguoi, 0);
+    expect(v.capCuaNguoi, [1, 0]);
+    final con = [for (var k = 0; k < v.the.length; k++) if (!v.the[k].ngua) k];
+    final a = con.first, saiVoi = con.firstWhere((k) => v.the[k].mat != v.the[a].mat);
+    v
+      ..cham(a)
+      ..cham(saiVoi);
+    expect(v.nguoi, 1);
+    for (final k in con) {
+      if (v.the[k].trangThai == TrangThaiThe.daKhop) continue;
+      v
+        ..cham(k)
+        ..cham(doi(k));
+    }
+    expect(v.xong, isTrue);
+    expect(v.capCuaNguoi, [1, 2]);
+    expect(v.nguoiThang, 1);
+  });
 }

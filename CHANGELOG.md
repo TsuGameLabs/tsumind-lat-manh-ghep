@@ -6,6 +6,10 @@
 
 ## [1.1.0] - chờ ký và đăng
 
+### Thêm
+- Chế độ Hai người trên một máy: khớp thì được lật tiếp, sai thì đổi lượt, ai nhiều cặp hơn thì thắng. Mọi cỡ bàn đều mở, không ghi kỷ lục.
+- Bộ âm thanh riêng tự tổng hợp cho chạm, đúng, sai, thắng thay tiếng "tách" của hệ thống; tắt được trong Cài đặt.
+
 ### Đổi
 - Giao diện riêng (phiếu game-kit BG-0043): nền, tranh mở đầu tự lật, menu, chọn cấp và thanh tiến độ đều là mảnh ghép cài vào nhau.
 - Bàn thẻ co giãn lấp chỗ trống; mặt lưng thẻ và nền đổi màu theo chủ đề.
