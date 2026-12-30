@@ -52,6 +52,17 @@ void main() {
     expect(find.descendant(of: find.byType(AlertDialog), matching: find.bySemanticsLabel('3 trên 3 sao')), findsOneWidget);
     expect(find.text('Kỷ lục mới!'), findsOneWidget);
     expect(SoKyLuc(n, thongTinGame.id).daMo(1), isTrue);
+
+    // Ván sau đồng hồ phải chạy lại từ 0, không đứng ở 0:00.
+    await t.tap(find.text('Chơi lại'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('the-0')));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('0:03'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
   });
 
   testWidgets('hai người chơi: mọi cỡ bàn mở, xong thì báo người thắng, không ghi kỷ lục', (t) async {

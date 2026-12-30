@@ -55,6 +55,7 @@ class _ManChoiState extends State<ManChoi> {
 
   void _batDau() {
     _dongHo?.cancel();
+    _dongHo = null; // để ván sau tạo đồng hồ mới
     _henUp?.cancel();
     final tc = TuyChon.cua(DichVuGame.cua(context).noi);
     if (!widget.haiNguoi) tc.capCuoi = _cap;
