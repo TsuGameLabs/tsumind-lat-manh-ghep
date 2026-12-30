@@ -22,6 +22,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 30/12/2026 - Nâng cấp thêm vào bản 1.1.0 (chưa ký, chưa đăng): Chế độ Hai người trên một máy: khớp thì được lật tiếp, sai thì đổi lượt, ai nhiều cặp hơn thì thắng. Mọi cỡ bàn đều mở, không ghi kỷ lục. Âm thanh từ gói chung. Chi tiết ở `CHANGELOG.md`.
 - 26/12/2026 - Gỡ `web/` (ADR-0003 game-kit mục 4.4): APK 1.0.0 đã phát hành (`TsuGameLabs/tsumind-lat-manh-ghep-releases`), tên miền cũ
   301 về `https://game.tsumind.com/lat-manh-ghep/`; khung đồng bộ bản chấp nhận repo chỉ còn app. Pages `tsudev-lat-manh-ghep` GIỮ (chủ dự án gỡ
   sau 12 tháng). Bỏ 2 việc web cũ (danh mục tsudev.com, màu CSS sang token) - không còn web.

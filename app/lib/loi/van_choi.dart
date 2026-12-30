@@ -38,10 +38,20 @@ enum SuKien {
 /// Một ván chơi. Cách dùng: [cham] khi người chơi chạm thẻ; khi [SuKien.khongKhop], giao diện chờ [CapDo.choMs] rồi gọi
 /// [upLai] (hoặc người chơi chạm thẻ khác - [cham] tự úp hai thẻ sai trước, để chơi nhanh không phải chờ).
 class VanChoi {
-  VanChoi(this.capDo, {int? hatGiong}) : the = _xepBai(capDo, Random(hatGiong));
+  VanChoi(this.capDo, {int? hatGiong, this.haiNguoi = false}) : the = _xepBai(capDo, Random(hatGiong));
 
   final CapDo capDo;
   final List<The> the;
+
+  /// Hai người thay phiên trên một máy: khớp thì được lật tiếp, sai thì tới người kia. Ai được nhiều cặp hơn thì thắng.
+  final bool haiNguoi;
+
+  /// Người đang tới lượt (0 hoặc 1) và số cặp mỗi người đã được.
+  int nguoi = 0;
+  final capCuaNguoi = [0, 0];
+
+  /// Người thắng khi đã xong: 0, 1, hoặc null nếu hoà.
+  int? get nguoiThang => capCuaNguoi[0] == capCuaNguoi[1] ? null : (capCuaNguoi[0] > capCuaNguoi[1] ? 0 : 1);
 
   int luot = 0;
   int soCapDaKhop = 0;
@@ -90,6 +100,7 @@ class VanChoi {
       the[dau].trangThai = TrangThaiThe.daKhop;
       t.trangThai = TrangThaiThe.daKhop;
       soCapDaKhop++;
+      capCuaNguoi[nguoi]++;
       chuoi++;
       chuoiDaiNhat = max(chuoiDaiNhat, chuoi);
       // Khớp liên tiếp được thưởng thêm 2 điểm mỗi bậc chuỗi.
@@ -98,6 +109,7 @@ class VanChoi {
     }
     chuoi = 0;
     soLanSai++;
+    if (haiNguoi) nguoi = 1 - nguoi;
     diem = max(0, diem - capDo.phatMoiLan);
     _choUp = [dau, i];
     return SuKien.khongKhop;

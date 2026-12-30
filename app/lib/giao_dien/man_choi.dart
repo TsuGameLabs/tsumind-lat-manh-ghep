@@ -12,8 +12,9 @@ import 'the_bai.dart';
 import 'tuy_chon.dart';
 
 class ManChoi extends StatefulWidget {
-  const ManChoi({super.key, required this.chiSoCap, this.hatGiong});
+  const ManChoi({super.key, required this.chiSoCap, this.hatGiong, this.haiNguoi = false});
   final int chiSoCap;
+  final bool haiNguoi;
 
   /// Cho test: cố định thứ tự thẻ.
   final int? hatGiong;
@@ -54,11 +55,12 @@ class _ManChoiState extends State<ManChoi> {
 
   void _batDau() {
     _dongHo?.cancel();
+    _dongHo = null; // để ván sau tạo đồng hồ mới
     _henUp?.cancel();
     final tc = TuyChon.cua(DichVuGame.cua(context).noi);
-    tc.capCuoi = _cap;
+    if (!widget.haiNguoi) tc.capCuoi = _cap;
     _chuDe = chuDeTheoId(tc.chuDe == TuyChon.theoCap ? _c.chuDe : tc.chuDe);
-    _van = VanChoi(_c, hatGiong: widget.hatGiong);
+    _van = VanChoi(_c, hatGiong: widget.hatGiong, haiNguoi: widget.haiNguoi);
     _giay = 0;
     _tamDung = false;
     _vuaSai = const [];
@@ -94,7 +96,7 @@ class _ManChoiState extends State<ManChoi> {
       case SuKien.latMot:
         dv.phanHoi.cham();
       case SuKien.khop:
-        dv.phanHoi.dung();
+        dv.phanHoi.dung(_van.chuoi);
       case SuKien.khongKhop:
         dv.phanHoi.sai();
         _henUp = Timer(Duration(milliseconds: _c.choMs), () {
@@ -118,6 +120,20 @@ class _ManChoiState extends State<ManChoi> {
     // Để thẻ cuối lật xong trước khi hiện kết quả.
     await Future<void>.delayed(_thoiLuongLat + const Duration(milliseconds: 250));
     if (!mounted) return;
+    if (widget.haiNguoi) {
+      _dangMoHop = true;
+      final [a, b] = _van.capCuaNguoi;
+      final chon = await moKetQua(
+        context,
+        tieuDe: switch (_van.nguoiThang) { final n? => 'Người ${n + 1} thắng!', null => 'Hoà nhau!' },
+        sao: null,
+        soLieu: [('Người 1', '$a cặp'), ('Người 2', '$b cặp'), ('Thời gian', dinhDangGiay(_giay))],
+      );
+      _dangMoHop = false;
+      if (!mounted) return;
+      chon == LuaChonKetQua.veManChinh ? Navigator.of(context).pop() : setState(_batDau);
+      return;
+    }
     final kq = KetQuaLuot(diem: _van.diem, sao: _van.sao, giay: _giay, luot: _van.luot, ngay: DateTime.now());
     final moi = await dv.kyLuc.ghi(_cap, kq);
     if (!mounted) return;
@@ -184,7 +200,7 @@ class _ManChoiState extends State<ManChoi> {
           child: Scaffold(
             backgroundColor: Colors.transparent,
             appBar: AppBar(
-              title: Text('Cấp ${_cap + 1} · ${_c.ten}'),
+              title: Text(widget.haiNguoi ? 'Hai người · ${_c.hang} x ${_c.cot}' : 'Cấp ${_cap + 1} · ${_c.ten}'),
               actions: [
                 IconButton(tooltip: 'Tạm dừng', onPressed: _van.daBatDau && !_van.xong ? _moTamDung : null, icon: const Icon(Icons.pause_rounded)),
               ],
@@ -194,7 +210,7 @@ class _ManChoiState extends State<ManChoi> {
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                 child: Column(children: [
                   // Chữ quá lớn ở đây làm thẻ 6x6 nhỏ dưới 48 dp.
-                  MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: _thongTin()),
+                  MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: widget.haiNguoi ? _bangHaiNguoi() : _thongTin()),
                   const SizedBox(height: 10),
                   ThanhManh(tong: _c.soCap, xong: _van.soCapDaKhop),
                   const SizedBox(height: 12),
@@ -232,6 +248,49 @@ class _ManChoiState extends State<ManChoi> {
         ]),
       ),
     );
+  }
+
+  /// Bảng hai người: ô của người đang tới lượt sáng màu của người đó và có chữ "Đến lượt".
+  Widget _bangHaiNguoi() {
+    final mau = MauGhep.cua(context);
+    return Row(children: [
+      for (var n = 0; n < 2; n++) ...[
+        if (n == 1) const SizedBox(width: 10),
+        Expanded(
+          child: Builder(builder: (context) {
+            final luot = _van.nguoi == n && !_van.xong;
+            final chu = luot ? MauGhep.muc : mau.chu;
+            return Semantics(
+              liveRegion: luot,
+              label: 'Người ${n + 1}: ${_van.capCuaNguoi[n]} cặp${luot ? ', đến lượt' : ''}',
+              excludeSemantics: true,
+              child: AnimatedContainer(
+                duration: DichVuGame.cua(context).caiDat.thoiLuong(const Duration(milliseconds: 220), heThongGiam: MediaQuery.of(context).disableAnimations),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: luot ? MauGhep.manh[n == 0 ? 0 : 2] : mau.the,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: luot ? MauGhep.muc : mau.vachNen, width: luot ? 3 : 2),
+                ),
+                child: Row(children: [
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('Người ${n + 1}', style: TextStyle(color: chu, fontSize: 16, fontWeight: FontWeight.w800, height: 1.2)),
+                        Text(luot ? 'Đến lượt' : 'Chờ', style: TextStyle(color: chu, fontSize: 13, fontWeight: FontWeight.w600, height: 1.2)),
+                      ]),
+                    ),
+                  ),
+                  Text('${_van.capCuaNguoi[n]}', style: TextStyle(color: chu, fontSize: 28, height: 1.1, fontWeight: FontWeight.w900, fontFeatures: const [FontFeature.tabularFigures()])),
+                ]),
+              ),
+            );
+          }),
+        ),
+      ],
+    ]);
   }
 
   Widget _so(String nhan, String so, TextStyle chu) => Semantics(

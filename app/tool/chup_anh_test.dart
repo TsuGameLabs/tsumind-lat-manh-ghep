@@ -91,6 +91,9 @@ void main() {
   testWidgets('rs cap-toi-13', (t) => raSoat(t, 'cap-toi-13', const ManChonCap(), toi: true, chu: 1.3));
   testWidgets('rs chu-de', (t) => raSoat(t, 'chu-de', const ManChuDe()));
   testWidgets('rs ky-luc', (t) => raSoat(t, 'ky-luc', const ManKyLuc()));
+  testWidgets('rs hai-cap', (t) => raSoat(t, 'hai-cap', const ManChonCap(haiNguoi: true)));
+  testWidgets('rs hai-choi', (t) => raSoat(t, 'hai-choi', const ManChoi(chiSoCap: 2, hatGiong: 4, haiNguoi: true)));
+  testWidgets('rs hai-choi-chu-2', (t) => raSoat(t, 'hai-choi-chu-2', const ManChoi(chiSoCap: 2, hatGiong: 4, haiNguoi: true), toi: true, co: const Size(750, 1334), dpr: 2, chu: 2));
 }
 
 /// Chụp có bóng đổ thật (flutter test mặc định vẽ bóng thành khối đen).

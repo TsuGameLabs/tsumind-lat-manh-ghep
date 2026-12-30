@@ -52,6 +52,38 @@ void main() {
     expect(find.descendant(of: find.byType(AlertDialog), matching: find.bySemanticsLabel('3 trên 3 sao')), findsOneWidget);
     expect(find.text('Kỷ lục mới!'), findsOneWidget);
     expect(SoKyLuc(n, thongTinGame.id).daMo(1), isTrue);
+
+    // Ván sau đồng hồ phải chạy lại từ 0, không đứng ở 0:00.
+    await t.tap(find.text('Chơi lại'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('the-0')));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('0:03'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('hai người chơi: mọi cỡ bàn mở, xong thì báo người thắng, không ghi kỷ lục', (t) async {
+    final n = noiDaXemHuongDan();
+    await t.pumpWidget(UngDungGame(thongTin: thongTinGame, noi: n, manDau: (_) => const ManChonCap(haiNguoi: true)));
+    await t.pumpAndSettle();
+    expect(find.byIcon(Icons.lock_rounded), findsNothing);
+    await t.pumpWidget(UngDungGame(key: UniqueKey(), thongTin: thongTinGame, noi: n, manDau: (_) => const ManChoi(chiSoCap: 0, hatGiong: 5, haiNguoi: true)));
+    await t.pumpAndSettle();
+    expect(find.text('Đến lượt'), findsOneWidget);
+    final mau = VanChoi(dsCapDo[0], hatGiong: 5).the.map((e) => e.mat).toList();
+    for (var m = 0; m < dsCapDo[0].soCap; m++) {
+      for (var i = 0; i < mau.length; i++) {
+        if (mau[i] != m) continue;
+        await t.tap(find.byKey(ValueKey('the-$i')));
+        await t.pump(const Duration(milliseconds: 400));
+      }
+    }
+    await t.pumpAndSettle();
+    expect(find.text('Người 1 thắng!'), findsOneWidget);
+    expect(SoKyLuc(n, thongTinGame.id).tot(0), isNull);
   });
 
   testWidgets('lật sai thì hai thẻ tự úp lại sau thời gian chờ', (t) async {

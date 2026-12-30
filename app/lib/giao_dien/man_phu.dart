@@ -89,17 +89,39 @@ class _ManChinhState extends State<ManChinh> with SingleTickerProviderStateMixin
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Text('Đã có $sao/${dsCapDo.length * 3} sao', style: tt.titleMedium?.copyWith(color: mau.chu, fontWeight: FontWeight.w800)),
               ),
-            FilledButton.icon(
-              onPressed: () => _sang(ManChoi(chiSoCap: cap)),
-              style: FilledButton.styleFrom(
-                backgroundColor: MauGhep.manh[0],
-                foregroundColor: MauGhep.muc,
-                minimumSize: const Size.fromHeight(64),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: MauGhep.muc, width: 2.5)),
+            Row(children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: () => _sang(ManChoi(chiSoCap: cap)),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: MauGhep.manh[0],
+                    foregroundColor: MauGhep.muc,
+                    minimumSize: const Size.fromHeight(64),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: MauGhep.muc, width: 2.5)),
+                  ),
+                  icon: const Icon(Icons.play_arrow_rounded, size: 32),
+                  label: FittedBox(fit: BoxFit.scaleDown, child: Text(sao > 0 ? 'Chơi tiếp · Cấp ${cap + 1}' : 'Chơi ngay', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800))),
+                ),
               ),
-              icon: const Icon(Icons.play_arrow_rounded, size: 32),
-              label: Text(sao > 0 ? 'Chơi tiếp · Cấp ${cap + 1}' : 'Chơi ngay', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-            ),
+              const SizedBox(width: 10),
+              SizedBox(
+                width: 92,
+                height: 64,
+                child: FilledButton(
+                  onPressed: () => _sang(const ManChonCap(haiNguoi: true)),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: MauGhep.manh[4],
+                    foregroundColor: MauGhep.muc,
+                    padding: const EdgeInsets.all(6),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: MauGhep.muc, width: 2.5)),
+                  ),
+                  child: const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(children: [Icon(Icons.people_alt_rounded, size: 28), Text('Hai người', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800))]),
+                  ),
+                ),
+              ),
+            ]),
             const SizedBox(height: 14),
             SizedBox(
               height: MediaQuery.textScalerOf(context).scale(20) + 62,
@@ -229,7 +251,10 @@ class _TranhGhep extends StatelessWidget {
 }
 
 class ManChonCap extends StatefulWidget {
-  const ManChonCap({super.key});
+  const ManChonCap({super.key, this.haiNguoi = false});
+
+  /// Chọn cỡ bàn cho hai người: mọi cấp đều mở, không chấm sao.
+  final bool haiNguoi;
 
   @override
   State<ManChonCap> createState() => _ManChonCapState();
@@ -245,7 +270,7 @@ class _ManChonCapState extends State<ManChonCap> {
     return NenGhep(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: const Text('Chọn cấp')),
+        appBar: AppBar(title: Text(widget.haiNguoi ? 'Hai người: chọn cỡ bàn' : 'Chọn cấp')),
         body: SafeArea(
           child: LayoutBuilder(builder: (context, k) {
             final soCot = k.maxWidth >= 700 ? 4 : 2;
@@ -280,19 +305,22 @@ class _ManChonCapState extends State<ManChonCap> {
     if (i >= dsCapDo.length) {
       return DecoratedBox(
         decoration: ShapeDecoration(color: mau.the, shape: HinhManh(canh, vien: BorderSide(color: mau.vienTrong, width: 2))),
-        child: khung([
+        child: khung(widget.haiNguoi
+            ? [Icon(Icons.people_alt_rounded, size: 34, color: mau.chu), Text('Khớp thì lật tiếp,\nsai thì đổi lượt', textAlign: TextAlign.center, style: chu(15, mau.chu))]
+            : [
           const Icon(Icons.star_rounded, size: 34, color: Color(0xFFF5B301)),
           Text('${kl.tongSao(dsCapDo.length)}/${dsCapDo.length * 3} sao', style: chu(17, mau.chu)),
         ]),
       );
     }
     final c = dsCapDo[i];
-    final mo = kl.daMo(i);
-    final tot = kl.tot(i);
+    final hai = widget.haiNguoi;
+    final mo = hai || kl.daMo(i);
+    final tot = hai ? null : kl.tot(i);
     final muc = mo ? MauGhep.muc : mau.chu;
     return Semantics(
       button: mo,
-      label: 'Cấp ${i + 1}, ${c.ten}, ${c.hang} nhân ${c.cot}${mo ? ', ${kl.sao(i)} sao' : ', đang khoá'}',
+      label: 'Cấp ${i + 1}, ${c.ten}, ${c.hang} nhân ${c.cot}${mo ? (hai ? '' : ', ${kl.sao(i)} sao') : ', đang khoá'}',
       excludeSemantics: true,
       onTap: () => _cham(i, mo),
       child: NutManh(
@@ -307,7 +335,7 @@ class _ManChonCapState extends State<ManChonCap> {
           ]),
           Text(c.ten, style: chu(16, muc)),
           Text('${c.hang} x ${c.cot}${tot == null ? '' : ' · ${tot.diem} điểm'}', style: chu(13, muc, FontWeight.w600)),
-          if (mo)
+          if (mo && !hai)
             Row(mainAxisSize: MainAxisSize.min, children: [
               for (var k = 0; k < 3; k++) Icon(k < kl.sao(i) ? Icons.star_rounded : Icons.star_outline_rounded, size: 22, color: MauGhep.muc),
             ]),
@@ -324,7 +352,7 @@ class _ManChonCapState extends State<ManChonCap> {
       return;
     }
     DichVuGame.cua(context).phanHoi.cham();
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ManChoi(chiSoCap: i)));
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ManChoi(chiSoCap: i, haiNguoi: widget.haiNguoi)));
     if (mounted) setState(() {});
   }
 }
