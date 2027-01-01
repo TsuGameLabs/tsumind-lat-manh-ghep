@@ -4,6 +4,19 @@
 
 ## [Chưa phát hành]
 
+## [1.2.0] - 02/01/2027
+
+### Thêm
+- Chủ đề "Thiên nhiên Việt Nam": 18 tranh tự vẽ theo lối khắc gỗ (trâu, sen, cá chép, sếu, chà vá, thốt nốt...), có ghi tên hình khi thẻ đủ cao.
+- Thẻ khớp thì nảy lên, tung lá và cánh hoa rơi theo trọng lực. Tắt khi máy bật giảm chuyển động.
+
+### Đổi
+- Thẻ nhấc lên khi lật, nảy nhẹ khi mở; mặt lưng mới có hoa văn trống đồng ôm mảnh ghép.
+- Con số và hình khối vẽ lại theo cùng kiểu giấy và khung mực.
+
+### Bỏ
+- Hai chủ đề biểu tượng cảm xúc "Động vật" và "Trái cây". Máy đang chọn hai chủ đề này tự chuyển sang "Thiên nhiên Việt Nam".
+
 ## [1.1.2] - 01/01/2027
 
 ### Đổi

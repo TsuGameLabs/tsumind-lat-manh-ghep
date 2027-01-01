@@ -63,6 +63,7 @@ class _ManChoiState extends State<ManChoi> {
     final tc = TuyChon.cua(DichVuGame.cua(context).noi);
     if (!widget.haiNguoi) tc.capCuoi = _cap;
     _chuDe = chuDeTheoId(tc.chuDe == TuyChon.theoCap ? _c.chuDe : tc.chuDe);
+    napTranh(context, _chuDe);
     _van = VanChoi(_c, hatGiong: widget.hatGiong, haiNguoi: widget.haiNguoi);
     _giay = 0;
     _luotGhi = null;

@@ -207,7 +207,7 @@ class _TranhGhep extends StatelessWidget {
   final Animation<double> tienDo;
 
   static const _o = 72.0;
-  static const _mat = [('dong-vat', 0), ('hinh-khoi', 6), ('trai-cay', 0), ('con-so', 6), ('dong-vat', 7), ('trai-cay', 7), ('trai-cay', 5), ('hinh-khoi', 11), ('dong-vat', 13)];
+  static const _mat = [('thien-nhien', 0), ('hinh-khoi', 6), ('thien-nhien', 2), ('con-so', 6), ('thien-nhien', 1), ('thien-nhien', 3), ('thien-nhien', 9), ('con-so', 2), ('thien-nhien', 4)];
   static const _mau = [3, 0, 5, 1, 2, 4, 2, 4, 0];
 
   @override
@@ -238,7 +238,7 @@ class _TranhGhep extends StatelessWidget {
                             color: ngua ? MauGhep.manh[_mau[i]] : const Color(0xFF2F5FC4),
                             shape: HinhManh(canhTrongLuoi(i ~/ 3, i % 3, 3, 3), num: 17, vien: const BorderSide(color: MauGhep.muc, width: 2)),
                           ),
-                          child: ngua ? Padding(padding: const EdgeInsets.all(8), child: VeMatThe(chuDe: chuDeTheoId(_mat[i].$1), chiSo: _mat[i].$2, coNen: false)) : null,
+                          child: ngua ? Padding(padding: const EdgeInsets.all(9), child: VeMatThe(chuDe: chuDeTheoId(_mat[i].$1), chiSo: _mat[i].$2)) : null,
                         ),
                       );
                     },
@@ -388,12 +388,8 @@ class _ManChuDeState extends State<ManChuDe> {
                     ? null
                     : Padding(
                         padding: const EdgeInsets.only(top: 8),
-                        child: Row(children: [
-                          for (var k = 0; k < 5; k++)
-                            Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: SizedBox(width: 40, height: 40, child: VeMatThe(chuDe: cd, chiSo: k)),
-                            ),
+                        child: Wrap(spacing: 6, runSpacing: 6, children: [
+                          for (var k = 0; k < 5; k++) SizedBox(width: 44, height: 44, child: VeMatThe(chuDe: cd, chiSo: k)),
                         ]),
                       ),
               ),

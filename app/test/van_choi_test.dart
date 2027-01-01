@@ -1,3 +1,4 @@
+import 'package:lat_manh_ghep/giao_dien/mat_the.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lat_manh_ghep/loi/cap_do.dart';
 import 'package:lat_manh_ghep/loi/van_choi.dart';
@@ -146,5 +147,12 @@ void main() {
     expect(v.xong, isTrue);
     expect(v.capCuaNguoi, [1, 2]);
     expect(v.nguoiThang, 1);
+  });
+
+  test('chủ đề đã lưu ở bản cũ mà nay bỏ thì về chủ đề đầu', () {
+    for (final cu in ['dong-vat', 'trai-cay']) {
+      expect(chuDeTheoId(cu).id, 'thien-nhien');
+    }
+    expect(chuDeTheoId('con-so').id, 'con-so');
   });
 }

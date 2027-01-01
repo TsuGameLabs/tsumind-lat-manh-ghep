@@ -6,7 +6,8 @@ import '../loi/van_choi.dart';
 import 'manh_ghep.dart';
 import 'mat_the.dart';
 
-/// Một thẻ: hoạt ảnh lật quanh trục dọc có phối cảnh, mặt sau mang hoa văn thương hiệu, thẻ đã khớp mờ nhẹ + dấu tích.
+/// Một thẻ: nhấc lên rồi lật quanh trục dọc có phối cảnh và nảy nhẹ khi chạm bàn; mặt lưng là hoa văn trống đồng ôm
+/// mảnh ghép; khớp thì nảy lên, tung lá và cánh hoa rơi theo trọng lực rồi mờ nhẹ + dấu tích.
 class TheBai extends StatefulWidget {
   const TheBai({
     super.key,
@@ -38,6 +39,7 @@ class TheBai extends StatefulWidget {
 class _TheBaiState extends State<TheBai> with TickerProviderStateMixin {
   late final AnimationController _lat = AnimationController(vsync: this, duration: widget.thoiLuongLat, value: widget.trangThai == TrangThaiThe.up ? 0 : 1);
   late final AnimationController _lac = AnimationController(vsync: this, duration: const Duration(milliseconds: 360));
+  late final AnimationController _hoa = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
 
   @override
   void didUpdateWidget(TheBai old) {
@@ -50,12 +52,14 @@ class _TheBaiState extends State<TheBai> with TickerProviderStateMixin {
       _lat.reverse();
     }
     if (widget.rungSai && !old.rungSai && widget.thoiLuongLat > Duration.zero) _lac.forward(from: 0);
+    if (widget.trangThai == TrangThaiThe.daKhop && old.trangThai != TrangThaiThe.daKhop && widget.thoiLuongLat > Duration.zero) _hoa.forward(from: 0);
   }
 
   @override
   void dispose() {
     _lat.dispose();
     _lac.dispose();
+    _hoa.dispose();
     super.dispose();
   }
 
@@ -74,53 +78,64 @@ class _TheBaiState extends State<TheBai> with TickerProviderStateMixin {
           onTapDown: ngua ? null : (_) => widget.khiCham(),
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation: Listenable.merge([_lat, _lac]),
+              animation: Listenable.merge([_lat, _lac, _hoa]),
               builder: (context, _) {
-                final t = Curves.easeInOut.transform(_lat.value);
+                // Lật lên: qua đích một chút rồi về (nảy); úp xuống: êm, không nảy.
+                final t = (_lat.status == AnimationStatus.reverse ? Curves.easeInOut : const Cubic(0.35, 0.1, 0.3, 1.28)).transform(_lat.value);
                 final goc = t * pi;
                 final hienMat = goc > pi / 2;
+                final nhac = sin(_lat.value * pi); // 0 ở bàn, 1 khi thẻ dựng đứng
                 final lech = sin(_lac.value * pi * 4) * 6 * (1 - _lac.value);
-                return Transform.translate(
-                  offset: Offset(lech, 0),
-                  child: Transform(
-                    alignment: Alignment.center,
-                    transform: Matrix4.identity()
-                      ..setEntry(3, 2, 0.0012)
-                      ..rotateY(goc),
-                    child: AnimatedOpacity(
-                      duration: const Duration(milliseconds: 250),
-                      opacity: daKhop ? 0.62 : 1,
-                      child: AnimatedScale(
-                        duration: widget.thoiLuongLat,
-                        curve: Curves.easeOutBack,
-                        scale: daKhop ? 0.9 : 1,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          boxShadow: [BoxShadow(color: mau.shadow.withValues(alpha: 0.12), blurRadius: 6, offset: const Offset(0, 2))],
+                final k = _hoa.isAnimating ? _hoa.value : 1.0;
+                final nay = daKhop && k < 0.4 ? sin(k / 0.4 * pi) * 0.12 : 0.0;
+                return LayoutBuilder(builder: (context, c) {
+                  final bo = BorderRadius.circular(boThe(c.biggest));
+                  return CustomPaint(
+                    foregroundPainter: k < 1 ? _VeHoa(k, widget.mat) : null,
+                    child: Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.translationValues(lech, -4 * nhac, 0)
+                        ..setEntry(3, 2, 0.0012)
+                        ..rotateY(goc)
+                        ..scaleByDouble(1 + 0.05 * nhac + nay, 1 + 0.05 * nhac + nay, 1, 1),
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: 250),
+                        opacity: daKhop && k >= 0.5 ? 0.66 : 1,
+                        child: AnimatedScale(
+                          duration: widget.thoiLuongLat,
+                          curve: Curves.easeOutBack,
+                          scale: daKhop && k >= 0.5 ? 0.9 : 1,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: bo,
+                              boxShadow: [BoxShadow(color: mau.shadow.withValues(alpha: 0.26), blurRadius: 4 + 10 * nhac, offset: Offset(0, 2 + 6 * nhac))],
+                            ),
+                            child: hienMat
+                                ? Transform(
+                                    alignment: Alignment.center,
+                                    transform: Matrix4.rotationY(pi),
+                                    child: Stack(fit: StackFit.expand, children: [
+                                      VeMatThe(chuDe: widget.chuDe, chiSo: widget.mat),
+                                      if (daKhop)
+                                        Align(
+                                          alignment: Alignment.topRight,
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(3),
+                                            child: DecoratedBox(
+                                              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                                              child: Icon(Icons.check_circle_rounded, size: 20, color: Colors.green.shade800),
+                                            ),
+                                          ),
+                                        ),
+                                    ]),
+                                  )
+                                : ClipRRect(borderRadius: bo, child: CustomPaint(painter: VeMatLung(mauLung(widget.chuDe.id)), child: const SizedBox.expand())),
+                          ),
                         ),
-                        child: hienMat
-                            ? Transform(
-                                alignment: Alignment.center,
-                                transform: Matrix4.rotationY(pi),
-                                child: Stack(fit: StackFit.expand, children: [
-                                  VeMatThe(chuDe: widget.chuDe, chiSo: widget.mat),
-                                  if (daKhop)
-                                    Align(
-                                      alignment: Alignment.topRight,
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(4),
-                                        child: Icon(Icons.check_circle_rounded, size: 18, color: Colors.green.shade700),
-                                      ),
-                                    ),
-                                ]),
-                              )
-                            : _MatSau(mau: mauLung(widget.chuDe.id)),
-                      ),
                       ),
                     ),
-                  ),
-                );
+                  );
+                });
               },
             ),
           ),
@@ -130,48 +145,95 @@ class _TheBaiState extends State<TheBai> with TickerProviderStateMixin {
   }
 }
 
-class _MatSau extends StatelessWidget {
-  const _MatSau({required this.mau});
-  final Color mau;
+/// Lá và cánh hoa bung ra từ giữa thẻ, bay theo đường ném có trọng lực và sức cản gió, vừa bay vừa xoay.
+class _VeHoa extends CustomPainter {
+  const _VeHoa(this.t, this.hat);
+  final double t;
+  final int hat;
+
+  static const _mau = [Color(0xFFF2B33D), Color(0xFFE2806F), Color(0xFF5F9A4A), Color(0xFFF6D9E0), Color(0xFF2F8C84)];
 
   @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
-      child: CustomPaint(painter: _HoaVan(mau), child: const SizedBox.expand()),
-    );
+  void paint(Canvas canvas, Size s) {
+    final n = Random(hat), w = min(s.width, s.height), giay = t * 0.9;
+    for (var i = 0; i < 14; i++) {
+      final huong = -pi / 2 + (n.nextDouble() - 0.5) * 2.6, toc = w * (2.2 + 2.2 * n.nextDouble());
+      final can = (1 - exp(-3 * giay)) / 3; // quãng đường khi vận tốc giảm dần vì gió cản
+      final o = s.center(Offset.zero) + Offset(cos(huong), sin(huong)) * (toc * can) + Offset(0, w * 1.5 * giay * giay);
+      final dai = w * (0.07 + 0.05 * n.nextDouble()), xoay = n.nextDouble() * 2 * pi + giay * (n.nextDouble() - 0.5) * 16;
+      canvas
+        ..save()
+        ..translate(o.dx, o.dy)
+        ..rotate(xoay)
+        ..scale(1, 0.55 + 0.45 * cos(giay * 9 + i)) // cánh lật nghiêng khi rơi
+        ..drawPath(
+          Path()
+            ..moveTo(-dai, 0)
+            ..quadraticBezierTo(0, -dai * 0.8, dai, 0)
+            ..quadraticBezierTo(0, dai * 0.8, -dai, 0),
+          Paint()..color = _mau[i % _mau.length].withValues(alpha: t < 0.6 ? 1 : (1 - t) / 0.4),
+        )
+        ..restore();
+    }
   }
+
+  @override
+  bool shouldRepaint(_VeHoa cu) => cu.t != t;
 }
 
-class _HoaVan extends CustomPainter {
-  _HoaVan(this.mau);
+/// Mặt lưng: viền giấy, nền màu in, vành trống đồng quanh mảnh ghép.
+class VeMatLung extends CustomPainter {
+  const VeMatLung(this.mau);
   final Color mau;
 
   @override
   void paint(Canvas canvas, Size s) {
-    final r = Offset.zero & s;
-    canvas.drawRect(
-      r,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [mau, Color.lerp(mau, Colors.black, 0.35)!],
-        ).createShader(r),
-    );
-    // Hoa văn mảnh ghép: lưới chấm tròn nhạt + một mảnh ghép ở giữa.
-    final cham = Paint()..color = Colors.white.withValues(alpha: 0.10);
-    final b = min(s.width, s.height) / 5;
-    for (var y = b / 2; y < s.height; y += b) {
-      for (var x = b / 2; x < s.width; x += b) {
-        canvas.drawCircle(Offset(x, y), b * 0.12, cham);
+    final r = Offset.zero & s, w = min(s.width, s.height), tam = s.center(Offset.zero);
+    final khung = RRect.fromRectAndRadius(r.deflate(w * 0.055), Radius.circular(w * 0.065));
+    final sang = Color.lerp(mau, giay, 0.55)!, vang = const Color(0xFFE9B949);
+    Paint net(Color c, double day) => Paint()
+      ..color = c
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = max(0.8, w * day);
+    canvas
+      ..drawRect(r, Paint()..color = giay)
+      ..drawRRect(khung, Paint()..shader = RadialGradient(radius: 0.8, colors: [Color.lerp(mau, Colors.white, 0.1)!, Color.lerp(mau, Colors.black, 0.22)!]).createShader(r))
+      ..save()
+      ..clipRRect(khung);
+    // Góc thẻ: gợn sóng nước đồng tâm.
+    for (final g in [khung.outerRect.topLeft, khung.outerRect.topRight, khung.outerRect.bottomLeft, khung.outerRect.bottomRight]) {
+      for (var i = 1; i <= 3; i++) {
+        canvas.drawCircle(g, w * 0.075 * i, net(sang.withValues(alpha: 0.55), 0.011));
       }
     }
-    final m = min(s.width, s.height) * 0.42;
-    final o = Rect.fromCenter(center: s.center(Offset(-m * 0.06, m * 0.06)), width: m, height: m);
-    canvas.drawPath(HinhManh(const (1, 1, -1, -1), num: m * 0.34).getOuterPath(o), Paint()..color = Colors.white.withValues(alpha: 0.9));
+    canvas.drawCircle(tam, w * 0.385, Paint()..color = Color.lerp(mau, Colors.black, 0.2)!);
+    canvas.drawCircle(tam, w * 0.385, net(vang, 0.014));
+    canvas.drawCircle(tam, w * 0.3, net(sang, 0.01));
+    // Vành răng cưa giữa hai vòng tròn.
+    final rang = Path();
+    for (var i = 0; i < 24; i++) {
+      final a = i * pi / 12, b = a + pi / 24, d = a + pi / 12;
+      rang
+        ..moveTo(tam.dx + cos(a) * w * 0.315, tam.dy + sin(a) * w * 0.315)
+        ..lineTo(tam.dx + cos(b) * w * 0.365, tam.dy + sin(b) * w * 0.365)
+        ..lineTo(tam.dx + cos(d) * w * 0.315, tam.dy + sin(d) * w * 0.315)
+        ..close();
+    }
+    canvas.drawPath(rang, Paint()..color = vang);
+    // Tia sáng quanh mảnh ghép.
+    for (var i = 0; i < 14; i++) {
+      final a = i * pi / 7;
+      canvas.drawLine(tam + Offset(cos(a), sin(a)) * w * 0.23, tam + Offset(cos(a), sin(a)) * w * 0.275, net(sang, 0.016)..strokeCap = StrokeCap.round);
+    }
+    final m = w * 0.25;
+    final manh = HinhManh(const (1, 1, -1, -1), num: m * 0.34).getOuterPath(Rect.fromCenter(center: tam + Offset(-m * 0.1, m * 0.1), width: m, height: m));
+    canvas
+      ..drawPath(manh.shift(Offset(w * 0.012, w * 0.016)), Paint()..color = mucIn.withValues(alpha: 0.55))
+      ..drawPath(manh, Paint()..color = giay)
+      ..restore()
+      ..drawRRect(khung, net(mucIn, 0.02));
   }
 
   @override
-  bool shouldRepaint(_HoaVan old) => old.mau != mau;
+  bool shouldRepaint(VeMatLung cu) => cu.mau != mau;
 }
