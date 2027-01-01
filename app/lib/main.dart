@@ -7,7 +7,7 @@ const thongTinGame = ThongTinGame(
   id: 'lat-manh-ghep',
   ten: 'Lật Mảnh Ghép',
   moTa: 'Lật thẻ tìm cặp hình giống nhau qua 7 cấp độ và 4 chủ đề - rèn trí nhớ, sự tập trung và tư duy logic.',
-  phienBan: '1.2.0',
+  phienBan: '1.2.1',
   logo: 'assets/logo.png',
   mauNhan: Color(0xFF1F4E8C),
   trangWeb: 'game.tsumind.com/lat-manh-ghep/',
