@@ -56,7 +56,18 @@ class _ManChoiState extends State<ManChoi> {
 
   bool _daKhoiTao = false;
 
+  /// Thẻ dựng gần nhất: (khoá, widget). Khoá không đổi thì trả lại đúng widget cũ để Flutter bỏ qua, mỗi lượt chạm chỉ dựng lại chỗ thay đổi.
+  final _daDung = <int, (Object, Widget)>{};
+
+  Widget _nho(int id, Object khoa, Widget Function() tao) {
+    if (_daDung[id] case (final k, final w) when k == khoa) return w;
+    final w = tao();
+    _daDung[id] = (khoa, w);
+    return w;
+  }
+
   void _batDau() {
+    _daDung.clear();
     _dongHo?.cancel();
     _dongHo = null; // để ván sau tạo đồng hồ mới
     _henUp?.cancel();
@@ -320,6 +331,23 @@ class _ManChoiState extends State<ManChoi> {
         ),
       );
 
+  Widget _veThe(int i, Duration thoiLuong) {
+    final the = _van.the[i], trangThai = the.trangThai, mat = the.mat, rungSai = _vuaSai.contains(i);
+    return _nho(
+      i,
+      (trangThai, _chuDe, mat, thoiLuong, rungSai),
+      () => TheBai(
+        trangThai: trangThai,
+        chuDe: _chuDe,
+        mat: mat,
+        nhan: _chuDe.mat[mat % _chuDe.mat.length].$1,
+        thoiLuongLat: thoiLuong,
+        rungSai: rungSai,
+        khiCham: () => _cham(i),
+      ),
+    );
+  }
+
   /// Chọn hướng lưới và cỡ thẻ để thẻ phủ kín vùng còn lại; tỉ lệ rộng/cao của thẻ co giãn từ 0,68 tới 1.
   Widget _luoi(Size vung) {
     const khe = 8.0;
@@ -350,15 +378,7 @@ class _ManChoiState extends State<ManChoi> {
                 key: ValueKey('the-$i'),
                 width: rong,
                 height: cao,
-                child: TheBai(
-                  trangThai: _van.the[i].trangThai,
-                  chuDe: _chuDe,
-                  mat: _van.the[i].mat,
-                  nhan: _chuDe.mat[_van.the[i].mat % _chuDe.mat.length].$1,
-                  thoiLuongLat: thoiLuong,
-                  rungSai: _vuaSai.contains(i),
-                  khiCham: () => _cham(i),
-                ),
+                child: _veThe(i, thoiLuong),
               ),
           ],
         ),
