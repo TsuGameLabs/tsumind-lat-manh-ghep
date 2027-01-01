@@ -11,6 +11,7 @@
 - Thẻ khớp thì nảy lên, tung lá và cánh hoa rơi theo trọng lực. Tắt khi máy bật giảm chuyển động.
 
 ### Đổi
+- Mục Quyền riêng tư ở màn Giới thiệu chỉ nói nơi lưu tiến độ và các kết nối mạng.
 - Thẻ nhấc lên khi lật, nảy nhẹ khi mở; mặt lưng mới có hoa văn trống đồng ôm mảnh ghép.
 - Con số và hình khối vẽ lại theo cùng kiểu giấy và khung mực.
 
