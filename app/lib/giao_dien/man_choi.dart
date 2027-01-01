@@ -186,36 +186,39 @@ class _ManChoiState extends State<ManChoi> {
 
   @override
   Widget build(BuildContext context) {
-    return TuTamDung(
-      khiAn: () {
-        if (_van.daBatDau && !_van.xong && !_tamDung && !_dangMoHop) unawaited(_moTamDung());
-      },
-      child: PopScope(
-        canPop: !_van.daBatDau || _van.xong,
-        onPopInvokedWithResult: (daPop, _) {
-          if (!daPop) unawaited(_moTamDung());
+    return GiuVan(
+      ban: _van.daBatDau,
+      child: TuTamDung(
+        khiAn: () {
+          if (_van.daBatDau && !_van.xong && !_tamDung && !_dangMoHop) unawaited(_moTamDung());
         },
-        child: NenGhep(
-          nhuom: mauLung(_chuDe.id),
-          child: Scaffold(
-            backgroundColor: Colors.transparent,
-            appBar: AppBar(
-              title: Text(widget.haiNguoi ? 'Hai người · ${_c.hang} x ${_c.cot}' : 'Cấp ${_cap + 1} · ${_c.ten}'),
-              actions: [
-                IconButton(tooltip: 'Tạm dừng', onPressed: _van.daBatDau && !_van.xong ? _moTamDung : null, icon: const Icon(Icons.pause_rounded)),
-              ],
-            ),
-            body: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                child: Column(children: [
-                  // Chữ quá lớn ở đây làm thẻ 6x6 nhỏ dưới 48 dp.
-                  MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: widget.haiNguoi ? _bangHaiNguoi() : _thongTin()),
-                  const SizedBox(height: 10),
-                  ThanhManh(tong: _c.soCap, xong: _van.soCapDaKhop),
-                  const SizedBox(height: 12),
-                  Expanded(child: LayoutBuilder(builder: (context, k) => _luoi(k.biggest))),
-                ]),
+        child: PopScope(
+          canPop: !_van.daBatDau || _van.xong,
+          onPopInvokedWithResult: (daPop, _) {
+            if (!daPop) unawaited(_moTamDung());
+          },
+          child: NenGhep(
+            nhuom: mauLung(_chuDe.id),
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              appBar: AppBar(
+                title: Text(widget.haiNguoi ? 'Hai người · ${_c.hang} x ${_c.cot}' : 'Cấp ${_cap + 1} · ${_c.ten}'),
+                actions: [
+                  IconButton(tooltip: 'Tạm dừng', onPressed: _van.daBatDau && !_van.xong ? _moTamDung : null, icon: const Icon(Icons.pause_rounded)),
+                ],
+              ),
+              body: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  child: Column(children: [
+                    // Chữ quá lớn ở đây làm thẻ 6x6 nhỏ dưới 48 dp.
+                    MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: widget.haiNguoi ? _bangHaiNguoi() : _thongTin()),
+                    const SizedBox(height: 10),
+                    ThanhManh(tong: _c.soCap, xong: _van.soCapDaKhop),
+                    const SizedBox(height: 12),
+                    Expanded(child: LayoutBuilder(builder: (context, k) => _luoi(k.biggest))),
+                  ]),
+                ),
               ),
             ),
           ),

@@ -36,6 +36,7 @@ void main() {
     final n = noiDaXemHuongDan();
     await t.pumpWidget(UngDungGame(thongTin: thongTinGame, noi: n, manDau: (_) => const ManChoi(chiSoCap: 0, hatGiong: hat)));
     await t.pumpAndSettle();
+    expect(t.widget<GiuVan>(find.byType(GiuVan)).ban, isFalse, reason: 'chưa bắt đầu thì không hoãn khoá cập nhật');
     final mau = VanChoi(dsCapDo[0], hatGiong: hat).the.map((e) => e.mat).toList();
     final daLat = <int>{};
     for (var i = 0; i < mau.length; i++) {
@@ -49,6 +50,7 @@ void main() {
     }
     await t.pumpAndSettle();
     expect(find.text('Hoàn thành cấp 1'), findsOneWidget);
+    expect(t.widget<GiuVan>(find.byType(GiuVan)).ban, isTrue, reason: 'hộp kết quả còn mở: vẫn hoãn khoá');
     expect(find.descendant(of: find.byType(AlertDialog), matching: find.bySemanticsLabel('3 trên 3 sao')), findsOneWidget);
     expect(find.text('Kỷ lục mới!'), findsOneWidget);
     expect(SoKyLuc(n, thongTinGame.id).daMo(1), isTrue);
@@ -56,6 +58,7 @@ void main() {
     // Ván sau đồng hồ phải chạy lại từ 0, không đứng ở 0:00.
     await t.tap(find.text('Chơi lại'));
     await t.pumpAndSettle();
+    expect(t.widget<GiuVan>(find.byType(GiuVan)).ban, isFalse, reason: 'ván mới chưa bắt đầu');
     await t.tap(find.byKey(const ValueKey('the-0')));
     await t.pump();
     await t.pump(const Duration(seconds: 1));

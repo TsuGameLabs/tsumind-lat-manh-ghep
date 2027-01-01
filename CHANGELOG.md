@@ -4,7 +4,12 @@
 
 ## [Chưa phát hành]
 
-## [1.1.0] - chờ ký và đăng
+## [1.1.2] - 01/01/2027
+
+### Đổi
+- Có bản mới khi đang chơi thì màn "Cần cập nhật ứng dụng" chờ tới hết ván (tối đa 10 phút), không làm mất ván và kết quả.
+
+## [1.1.0] - 30/12/2026
 
 ### Thêm
 - Chế độ Hai người trên một máy: khớp thì được lật tiếp, sai thì đổi lượt, ai nhiều cặp hơn thì thắng. Mọi cỡ bàn đều mở, không ghi kỷ lục.
