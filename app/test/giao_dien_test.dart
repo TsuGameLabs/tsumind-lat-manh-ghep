@@ -54,6 +54,8 @@ void main() {
     expect(find.descendant(of: find.byType(AlertDialog), matching: find.bySemanticsLabel('3 trên 3 sao')), findsOneWidget);
     expect(find.text('Kỷ lục mới!'), findsOneWidget);
     expect(SoKyLuc(n, thongTinGame.id).daMo(1), isTrue);
+    await t.widget<GiuVan>(find.byType(GiuVan)).ghi!();
+    expect(SoKyLuc(n, thongTinGame.id).top(0).length, 1, reason: 'ghi trước khi khoá không ghi trùng kỷ lục');
 
     // Ván sau đồng hồ phải chạy lại từ 0, không đứng ở 0:00.
     await t.tap(find.text('Chơi lại'));

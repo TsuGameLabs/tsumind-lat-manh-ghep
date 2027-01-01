@@ -32,6 +32,9 @@ class _ManChoiState extends State<ManChoi> {
   int _giay = 0;
   bool _tamDung = false;
   bool _dangMoHop = false;
+
+  /// Lượt ghi kỷ lục của ván này; `null` là chưa ghi.
+  Future<bool>? _luotGhi;
   List<int> _vuaSai = const [];
 
   CapDo get _c => dsCapDo[_cap];
@@ -62,6 +65,7 @@ class _ManChoiState extends State<ManChoi> {
     _chuDe = chuDeTheoId(tc.chuDe == TuyChon.theoCap ? _c.chuDe : tc.chuDe);
     _van = VanChoi(_c, hatGiong: widget.hatGiong, haiNguoi: widget.haiNguoi);
     _giay = 0;
+    _luotGhi = null;
     _tamDung = false;
     _vuaSai = const [];
   }
@@ -115,8 +119,17 @@ class _ManChoiState extends State<ManChoi> {
     }
   }
 
+  KetQuaLuot get _ketQua => KetQuaLuot(diem: _van.diem, sao: _van.sao, giay: _giay, luot: _van.luot, ngay: DateTime.now());
+
+  /// Ghi kỷ lục của ván vừa xong, mỗi ván đúng một lần.
+  Future<bool> _ghiKyLuc() => _luotGhi ??= DichVuGame.cua(context).kyLuc.ghi(_cap, _ketQua);
+
+  /// Màn khoá cập nhật sắp hiện: ván đã xong mà chưa ghi thì ghi ngay. Ván dở không có kết quả để ghi.
+  Future<void> _ghiTruocKhoa() async {
+    if (_van.xong && !widget.haiNguoi) await _ghiKyLuc();
+  }
+
   Future<void> _ketThuc() async {
-    final dv = DichVuGame.cua(context);
     // Để thẻ cuối lật xong trước khi hiện kết quả.
     await Future<void>.delayed(_thoiLuongLat + const Duration(milliseconds: 250));
     if (!mounted) return;
@@ -134,8 +147,8 @@ class _ManChoiState extends State<ManChoi> {
       chon == LuaChonKetQua.veManChinh ? Navigator.of(context).pop() : setState(_batDau);
       return;
     }
-    final kq = KetQuaLuot(diem: _van.diem, sao: _van.sao, giay: _giay, luot: _van.luot, ngay: DateTime.now());
-    final moi = await dv.kyLuc.ghi(_cap, kq);
+    final kq = _ketQua;
+    final moi = await _ghiKyLuc();
     if (!mounted) return;
     _dangMoHop = true;
     final coTiep = _cap + 1 < dsCapDo.length;
@@ -188,6 +201,7 @@ class _ManChoiState extends State<ManChoi> {
   Widget build(BuildContext context) {
     return GiuVan(
       ban: _van.daBatDau,
+      ghi: _ghiTruocKhoa,
       child: TuTamDung(
         khiAn: () {
           if (_van.daBatDau && !_van.xong && !_tamDung && !_dangMoHop) unawaited(_moTamDung());
