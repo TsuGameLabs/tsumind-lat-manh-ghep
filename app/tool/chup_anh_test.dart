@@ -36,9 +36,9 @@ void main() {
   testWidgets('2-dang-choi', (t) async {
     await manHinh(t);
     const hat = 4;
-    await t.pumpWidget(UngDungGame(thongTin: thongTinGame, noi: noi(), manDau: (_) => const ManChoi(chiSoCap: 3, hatGiong: hat)));
+    await t.pumpWidget(UngDungGame(thongTin: thongTinGame, noi: noi(), manDau: (_) => const ManChoi(chiSoCap: 2, hatGiong: hat)));
     await t.pumpAndSettle();
-    final mat = VanChoi(dsCapDo[3], hatGiong: hat).the.map((e) => e.mat).toList();
+    final mat = VanChoi(dsCapDo[2], hatGiong: hat).the.map((e) => e.mat).toList();
     // Ghép 3 cặp, rồi lật một thẻ.
     var ghep = 0;
     for (var i = 0; i < mat.length && ghep < 3; i++) {
@@ -50,9 +50,19 @@ void main() {
       await t.pumpAndSettle();
       ghep++;
     }
-    await t.tap(find.byKey(const ValueKey('the-15')));
+    await choAnh(t);
+    final doi = [for (var i = 0; i < mat.length; i++) i].where((i) => mat.indexOf(mat[i]) == i).toList()[ghep];
+    await t.tap(find.byKey(ValueKey('the-$doi')));
     await t.pumpAndSettle();
+    await choAnh(t);
     await chup(t, 'anh/2-dang-choi.png');
+    // Lúc vừa khớp: lá và cánh hoa đang bay.
+    await t.tap(find.byKey(ValueKey('the-${mat.indexOf(mat[doi], doi + 1)}')));
+    for (var i = 0; i < 12; i++) {
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    await chup(t, 'anh/ra-soat/khop.png');
+    await t.pumpAndSettle();
   });
 
   testWidgets('3-chon-cap', (t) async {

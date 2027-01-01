@@ -39,11 +39,11 @@ class CapDo {
 }
 
 const dsCapDo = <CapDo>[
-  CapDo(ten: 'Làm quen', hang: 3, cot: 2, chuDe: 'dong-vat', latMs: 360, choMs: 1050, diemMoiCap: 10, phatMoiLan: 0),
-  CapDo(ten: 'Ghi nhớ', hang: 4, cot: 2, chuDe: 'dong-vat', latMs: 340, choMs: 1000, diemMoiCap: 12, phatMoiLan: 0),
-  CapDo(ten: 'Tập trung', hang: 4, cot: 3, chuDe: 'dong-vat', latMs: 320, choMs: 940, diemMoiCap: 14, phatMoiLan: 1),
+  CapDo(ten: 'Làm quen', hang: 3, cot: 2, chuDe: 'thien-nhien', latMs: 360, choMs: 1050, diemMoiCap: 10, phatMoiLan: 0),
+  CapDo(ten: 'Ghi nhớ', hang: 4, cot: 2, chuDe: 'thien-nhien', latMs: 340, choMs: 1000, diemMoiCap: 12, phatMoiLan: 0),
+  CapDo(ten: 'Tập trung', hang: 4, cot: 3, chuDe: 'thien-nhien', latMs: 320, choMs: 940, diemMoiCap: 14, phatMoiLan: 1),
   CapDo(ten: 'Nhanh mắt', hang: 4, cot: 4, chuDe: 'con-so', latMs: 300, choMs: 880, diemMoiCap: 16, phatMoiLan: 1),
-  CapDo(ten: 'Bứt tốc', hang: 5, cot: 4, chuDe: 'con-so', latMs: 270, choMs: 820, diemMoiCap: 18, phatMoiLan: 2),
+  CapDo(ten: 'Bứt tốc', hang: 5, cot: 4, chuDe: 'thien-nhien', latMs: 270, choMs: 820, diemMoiCap: 18, phatMoiLan: 2),
   CapDo(ten: 'Cao thủ', hang: 6, cot: 4, chuDe: 'hinh-khoi', latMs: 250, choMs: 760, diemMoiCap: 20, phatMoiLan: 2),
-  CapDo(ten: 'Siêu trí nhớ', hang: 6, cot: 6, chuDe: 'hinh-khoi', latMs: 230, choMs: 700, diemMoiCap: 24, phatMoiLan: 3),
+  CapDo(ten: 'Siêu trí nhớ', hang: 6, cot: 6, chuDe: 'thien-nhien', latMs: 230, choMs: 700, diemMoiCap: 24, phatMoiLan: 3),
 ];

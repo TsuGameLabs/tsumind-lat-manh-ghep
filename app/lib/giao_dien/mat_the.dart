@@ -2,8 +2,8 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
-/// Chủ đề mặt thẻ, mỗi chủ đề đủ 18 mặt khác nhau (cấp lớn nhất 6x6 = 18 cặp). Vẽ bằng Flutter, không tệp ảnh - APK nhỏ, nét ở mọi
-/// mật độ điểm ảnh. Biểu tượng cảm xúc chỉ dùng loại có từ Unicode 9 trở về trước (Android 7.0 hiển thị được).
+/// Chủ đề mặt thẻ, mỗi chủ đề đủ 18 mặt khác nhau (cấp lớn nhất 6x6 = 18 cặp). Chủ đề đầu là bộ tranh tự vẽ
+/// theo lối khắc gỗ (nguồn SVG: `brand/hinh/`); con số và hình khối vẽ bằng Flutter trên cùng kiểu giấy, khung mực.
 class ChuDeThe {
   const ChuDeThe({required this.id, required this.ten, required this.mat, required this.mauNen});
 
@@ -19,10 +19,16 @@ sealed class MatThe {
   const MatThe();
 }
 
-class MatChu extends MatThe {
-  const MatChu(this.chu, {this.laSo = false});
-  final String chu;
-  final bool laSo;
+class MatSo extends MatThe {
+  const MatSo(this.so);
+  final int so;
+}
+
+/// Tranh trong `assets/`, tự có nền giấy và khung.
+class MatTranh extends MatThe {
+  const MatTranh(this.tep);
+  final String tep;
+  ImageProvider get anh => AssetImage('assets/thien-nhien/$tep.webp');
 }
 
 class MatHinh extends MatThe {
@@ -35,6 +41,13 @@ class MatHinh extends MatThe {
 /// Cùng một hình thì khác kiểu tô, để người mù màu vẫn phân biệt được.
 enum KieuHinh { dac, rong, cham }
 
+/// Giấy và mực của bộ tranh khắc gỗ.
+const giay = Color(0xFFF7EBD3);
+const mucIn = Color(0xFF2B211C);
+
+/// Màu in trầm cho nền thẻ số: số màu giấy trên các nền này đạt từ 4,5:1.
+const _mauKhac = [Color(0xFF9C3B2A), Color(0xFF20636A), Color(0xFF4B6B2C), Color(0xFF8A5A12), Color(0xFF5B3F73), Color(0xFF34507F), Color(0xFF7A3B52)];
+
 const _tenKieu = {KieuHinh.dac: '', KieuHinh.rong: ' rỗng', KieuHinh.cham: ' có chấm'};
 
 enum HinhKhoi { tron, vuong, tamGiac, ngoiSao, thoi, lucGiac, tim, chuThap }
@@ -45,16 +58,25 @@ const _mauSac = [
   Color(0xFF5E35B1), Color(0xFFC0CA33), Color(0xFF039BE5), Color(0xFF546E7A), Color(0xFFFFB300), Color(0xFF26A69A),
 ];
 
-const _dongVat = [
-  ('Chó', '🐶'), ('Mèo', '🐱'), ('Chuột', '🐭'), ('Chuột hamster', '🐹'), ('Thỏ', '🐰'), ('Cáo', '🦊'), //
-  ('Gấu', '🐻'), ('Gấu trúc', '🐼'), ('Gấu túi', '🐨'), ('Hổ', '🐯'), ('Sư tử', '🦁'), ('Bò', '🐮'),
-  ('Heo', '🐷'), ('Ếch', '🐸'), ('Khỉ', '🐵'), ('Gà', '🐔'), ('Chim cánh cụt', '🐧'), ('Rùa', '🐢'),
-];
-
-const _traiCay = [
-  ('Táo', '🍎'), ('Lê', '🍐'), ('Cam', '🍊'), ('Chanh', '🍋'), ('Chuối', '🍌'), ('Dưa hấu', '🍉'), //
-  ('Nho', '🍇'), ('Dâu', '🍓'), ('Dưa lưới', '🍈'), ('Anh đào', '🍒'), ('Đào', '🍑'), ('Thơm', '🍍'),
-  ('Kiwi', '🥝'), ('Cà chua', '🍅'), ('Cà tím', '🍆'), ('Bắp', '🌽'), ('Cà rốt', '🥕'), ('Nấm', '🍄'),
+const _thienNhien = [
+  ('Trâu', 'trau'),
+  ('Hoa sen', 'sen'),
+  ('Cá chép', 'ca-chep'),
+  ('Công', 'cong'),
+  ('Rùa', 'rua'),
+  ('Hoa mai', 'hoa-mai'),
+  ('Voi', 'voi'),
+  ('Ếch', 'ech'),
+  ('Bướm', 'buom'),
+  ('Hổ', 'ho'),
+  ('Tre', 'tre'),
+  ('Gà trống', 'ga'),
+  ('Sếu', 'seu'),
+  ('Cua đồng', 'cua'),
+  ('Chuồn chuồn', 'chuon-chuon'),
+  ('Tê tê', 'te-te'),
+  ('Thốt nốt', 'thot-not'),
+  ('Chà vá', 'cha-va'),
 ];
 
 const _tenMau = [
@@ -69,22 +91,16 @@ const _tenHinh = {
 
 final dsChuDe = <ChuDeThe>[
   ChuDeThe(
-    id: 'dong-vat',
-    ten: 'Động vật',
-    mat: [for (final (ten, e) in _dongVat) (ten, MatChu(e))],
-    mauNen: const [Color(0xFFFFF3E0), Color(0xFFE8F5E9), Color(0xFFE3F2FD), Color(0xFFFCE4EC)],
-  ),
-  ChuDeThe(
-    id: 'trai-cay',
-    ten: 'Trái cây',
-    mat: [for (final (ten, e) in _traiCay) (ten, MatChu(e))],
-    mauNen: const [Color(0xFFFFFDE7), Color(0xFFF1F8E9), Color(0xFFFFEBEE), Color(0xFFF3E5F5)],
+    id: 'thien-nhien',
+    ten: 'Thiên nhiên Việt Nam',
+    mat: [for (final (ten, tep) in _thienNhien) (ten, MatTranh(tep))],
+    mauNen: const [giay],
   ),
   ChuDeThe(
     id: 'con-so',
     ten: 'Con số',
-    mat: [for (var i = 1; i <= 18; i++) ('Số $i', MatChu('$i', laSo: true))],
-    mauNen: _mauSac,
+    mat: [for (var i = 1; i <= 18; i++) ('Số $i', MatSo(i))],
+    mauNen: _mauKhac,
   ),
   ChuDeThe(
     id: 'hinh-khoi',
@@ -97,58 +113,128 @@ final dsChuDe = <ChuDeThe>[
           MatHinh(HinhKhoi.values[i % 8], _mauSac[(i * 5) % 18], KieuHinh.values[i ~/ 8]),
         ),
     ],
-    mauNen: const [Color(0xFFF8FAFC)],
+    mauNen: const [Color(0xFFEFDDB8)],
   ),
 ];
 
 /// Màu mặt lưng thẻ và màu nhuộm nền theo chủ đề.
 Color mauLung(String id) => switch (id) {
-      'dong-vat' => const Color(0xFF2B7A4B),
-      'trai-cay' => const Color(0xFFC2483A),
-      'con-so' => const Color(0xFF2F5FC4),
-      _ => const Color(0xFF7448C2),
+      'thien-nhien' => const Color(0xFF1F5E58),
+      'con-so' => const Color(0xFF2F4F86),
+      _ => const Color(0xFF6B3A55),
     };
 
+/// Id lạ (chủ đề của bản cũ đã bỏ) về chủ đề đầu.
 ChuDeThe chuDeTheoId(String id) => dsChuDe.firstWhere((c) => c.id == id, orElse: () => dsChuDe.first);
 
-/// Vẽ mặt ngửa của thẻ.
-class VeMatThe extends StatelessWidget {
-  const VeMatThe({super.key, required this.chuDe, required this.chiSo, this.coNen = true});
+/// Nạp trước tranh của chủ đề để thẻ lật lên là thấy hình ngay.
+void napTranh(BuildContext context, ChuDeThe chuDe) {
+  for (final (_, mat) in chuDe.mat) {
+    if (mat is MatTranh) precacheImage(mat.anh, context);
+  }
+}
 
-  /// false: chỉ vẽ hình, dùng trên mảnh ghép đã có màu riêng.
-  final bool coNen;
+/// Bo góc chung của mặt ngửa và mặt lưng theo cạnh ngắn của thẻ.
+double boThe(Size s) => min(s.width, s.height) * 0.11;
+
+/// Vẽ mặt ngửa của thẻ. Thẻ cao hơn rộng đủ nhiều thì có thêm tên hình ở dưới.
+class VeMatThe extends StatelessWidget {
+  const VeMatThe({super.key, required this.chuDe, required this.chiSo});
+
   final ChuDeThe chuDe;
   final int chiSo;
 
   @override
   Widget build(BuildContext context) {
-    final (_, mat) = chuDe.mat[chiSo % chuDe.mat.length];
+    final (ten, mat) = chuDe.mat[chiSo % chuDe.mat.length];
     final nen = chuDe.mauNen[chiSo % chuDe.mauNen.length];
     return LayoutBuilder(builder: (context, c) {
-      final co = min(c.maxWidth, c.maxHeight);
-      return DecoratedBox(
-        decoration: BoxDecoration(color: coNen ? nen : null, borderRadius: BorderRadius.circular(co * 0.14)),
-        child: Center(
-          child: switch (mat) {
-            MatChu(:final chu, :final laSo) => Text(
-                chu,
-                textScaler: TextScaler.noScaling,
-                style: TextStyle(
-                  fontSize: co * (laSo ? 0.46 : 0.56),
-                  height: 1,
-                  fontWeight: FontWeight.w800,
-                  color: laSo ? (coNen ? Colors.white : const Color(0xFF14264F)) : null,
-                  fontFamilyFallback: const ['NotoColorEmoji'], // máy Android tự có; ảnh chụp trong flutter test nạp thêm
-                  fontFeatures: const [FontFeature.tabularFigures()],
+      final co = min(c.maxWidth, c.maxHeight), du = c.maxHeight - co;
+      final coTen = mat is MatTranh && du >= 22 && co >= 84;
+      final hinh = SizedBox(
+        width: mat is MatTranh ? co : c.maxWidth,
+        height: mat is MatTranh ? co : c.maxHeight,
+        child: switch (mat) {
+          MatTranh() => Image(image: mat.anh, filterQuality: FilterQuality.medium, gaplessPlayback: true, excludeFromSemantics: true),
+          MatSo(:final so) => CustomPaint(
+              painter: _VeKhung(nen),
+              child: Center(
+                child: Text(
+                  '$so',
+                  textScaler: TextScaler.noScaling,
+                  style: TextStyle(
+                    fontSize: co * 0.5,
+                    height: 1,
+                    fontWeight: FontWeight.w900,
+                    color: giay,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    shadows: [Shadow(color: mucIn, offset: Offset(co * 0.018, co * 0.022))],
+                  ),
                 ),
               ),
-            MatHinh(:final hinh, :final mau, :final kieu) =>
-              CustomPaint(size: Size.square(co * 0.62), painter: _VeHinh(hinh, mau, kieu)),
-          },
-        ),
+            ),
+          MatHinh(:final hinh, :final mau, :final kieu) => CustomPaint(
+              painter: _VeKhung(nen),
+              child: Center(child: CustomPaint(size: Size.square(co * 0.56), painter: _VeHinh(hinh, mau, kieu))),
+            ),
+        },
+      );
+      return DecoratedBox(
+        decoration: BoxDecoration(color: giay, borderRadius: BorderRadius.circular(boThe(c.biggest))),
+        child: !coTen
+            ? Center(child: hinh)
+            : Column(children: [
+                hinh,
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(co * 0.06, 0, co * 0.06, co * 0.03),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(ten, textScaler: TextScaler.noScaling, style: const TextStyle(color: mucIn, fontSize: 15, height: 1.1, fontWeight: FontWeight.w800)),
+                    ),
+                  ),
+                ),
+              ]),
       );
     });
   }
+}
+
+/// Khung mực bo góc trên giấy, cùng kích thước với khung trong tranh.
+class _VeKhung extends CustomPainter {
+  const _VeKhung(this.nen);
+  final Color nen;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final co = min(s.width, s.height), r = RRect.fromRectAndRadius((Offset.zero & s).deflate(co * 0.06), Radius.circular(co * 0.065));
+    canvas
+      ..drawRRect(r, Paint()..color = nen)
+      ..save()
+      ..clipRRect(r);
+    // Vệt dao khắc thưa, cố định theo màu nền.
+    final n = Random(nen.toARGB32());
+    final vet = Paint()
+      ..color = giay.withValues(alpha: 0.24)
+      ..strokeWidth = co * 0.008
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 26; i++) {
+      final a = Offset(n.nextDouble() * s.width, n.nextDouble() * s.height);
+      canvas.drawLine(a, a + Offset(co * (0.03 + 0.07 * n.nextDouble()), 0), vet);
+    }
+    canvas
+      ..restore()
+      ..drawRRect(
+        r,
+        Paint()
+          ..color = mucIn
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = max(1.2, co * 0.02),
+      );
+  }
+
+  @override
+  bool shouldRepaint(_VeKhung cu) => cu.nen != nen;
 }
 
 class _VeHinh extends CustomPainter {
@@ -161,6 +247,11 @@ class _VeHinh extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     final p = Paint()..color = mau..isAntiAlias = true;
     final w = s.width, h = s.height, c = Offset(w / 2, h / 2), r = w / 2;
+    final net = Paint()
+      ..color = mucIn
+      ..style = PaintingStyle.stroke
+      ..strokeJoin = StrokeJoin.round
+      ..strokeWidth = max(1, w * 0.045);
     Path da(int n, double r0, {double xoay = -pi / 2, double? rTrong}) {
       final path = Path();
       final k = rTrong == null ? n : n * 2;
@@ -176,6 +267,7 @@ class _VeHinh extends CustomPainter {
     void ve(Path d) {
       if (kieu != KieuHinh.rong) {
         canvas.drawPath(d, p);
+        canvas.drawPath(d, net);
         if (kieu == KieuHinh.cham) canvas.drawCircle(c + Offset(0, hinh == HinhKhoi.tamGiac ? r * 0.16 : 0), r * 0.2, Paint()..color = Colors.white);
         return;
       }
@@ -190,7 +282,8 @@ class _VeHinh extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..strokeWidth = r * (hinh == HinhKhoi.chuThap || hinh == HinhKhoi.ngoiSao ? 0.3 : 0.5),
         )
-        ..restore();
+        ..restore()
+        ..drawPath(d, net);
     }
 
     switch (hinh) {
