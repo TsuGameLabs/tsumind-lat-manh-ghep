@@ -143,11 +143,17 @@ class NenGhep extends StatelessWidget {
   final Widget child;
   final Color? nhuom;
 
+  static Color _pha(BuildContext context, Color c, Color? nhuom) =>
+      nhuom == null ? c : Color.lerp(c, nhuom, Theme.of(context).brightness == Brightness.light ? 0.28 : 0.10)!;
+
+  /// Màu nền đã pha [nhuom].
+  static Color mauNen(BuildContext context, Color? nhuom) => _pha(context, MauGhep.cua(context).nen, nhuom);
+
   @override
   Widget build(BuildContext context) {
     final m = MauGhep.cua(context);
     final sang = Theme.of(context).brightness == Brightness.light;
-    Color pha(Color c) => nhuom == null ? c : Color.lerp(c, nhuom, sang ? 0.28 : 0.10)!;
+    Color pha(Color c) => _pha(context, c, nhuom);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: (sang ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light).copyWith(statusBarColor: Colors.transparent),
       child: Stack(
