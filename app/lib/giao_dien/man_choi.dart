@@ -77,6 +77,20 @@ class _ManChoiState extends State<ManChoi> {
     if (truoc != (_van.daBatDau, _van.xong)) setState(() {});
   }
 
+  /// Số thẻ đã dựng của ván này. Bàn mới dựng rải ra vài khung hình: dựng hết trong một khung thì máy yếu khựng thấy rõ.
+  int _soHien = 0;
+  static const _moiKhung = 6;
+
+  /// [luot] phân biệt ván: đổi ván giữa chừng thì chuỗi cũ tự dừng.
+  void _xepDan(int luot) {
+    if (!mounted || luot != _luotXep) return;
+    _soHien += _moiKhung;
+    _nhip.value++;
+    if (_soHien < _van.the.length) WidgetsBinding.instance.addPostFrameCallback((_) => _xepDan(luot));
+  }
+
+  int _luotXep = 0;
+
   void _batDau() {
     _daDung.clear();
     _nhip.value++;
@@ -90,6 +104,9 @@ class _ManChoiState extends State<ManChoi> {
     _van = VanChoi(_c, hatGiong: widget.hatGiong, haiNguoi: widget.haiNguoi);
     _giay = 0;
     _luotGhi = null;
+    _soHien = _moiKhung;
+    final luot = ++_luotXep;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _xepDan(luot));
     _tamDung = false;
     _vuaSai = const [];
   }
@@ -402,7 +419,7 @@ class _ManChoiState extends State<ManChoi> {
                 key: ValueKey('the-$i'),
                 width: rong,
                 height: cao,
-                child: _veThe(i, thoiLuong),
+                child: i < _soHien ? _veThe(i, thoiLuong) : null,
               ),
           ],
         ),

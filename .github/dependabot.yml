@@ -8,6 +8,8 @@ updates:
       interval: weekly
       day: monday
       timezone: Asia/Ho_Chi_Minh
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       actions:
