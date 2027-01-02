@@ -66,8 +66,20 @@ class _ManChoiState extends State<ManChoi> {
     return w;
   }
 
+  /// Báo riêng cho bảng số và lưới thẻ; đồng hồ chỉ báo bảng số. Khung màn (thanh tiêu đề, nền) không dựng lại theo lượt chạm.
+  final _nhip = ValueNotifier(0), _nhipGio = ValueNotifier(0);
+
+  /// Đổi trạng thái trong ván: chỉ dựng lại khung màn khi ván vừa bắt đầu hoặc vừa xong (nút Tạm dừng, chặn nút Quay lại).
+  void _doi(VoidCallback f) {
+    final truoc = (_van.daBatDau, _van.xong);
+    f();
+    _nhip.value++;
+    if (truoc != (_van.daBatDau, _van.xong)) setState(() {});
+  }
+
   void _batDau() {
     _daDung.clear();
+    _nhip.value++;
     _dongHo?.cancel();
     _dongHo = null; // để ván sau tạo đồng hồ mới
     _henUp?.cancel();
@@ -84,7 +96,9 @@ class _ManChoiState extends State<ManChoi> {
 
   void _chayDongHo() {
     _dongHo ??= Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!_tamDung && !_van.xong && mounted) setState(() => _giay++);
+      if (_tamDung || _van.xong || !mounted) return;
+      _giay++;
+      _nhipGio.value++;
     });
   }
 
@@ -92,6 +106,8 @@ class _ManChoiState extends State<ManChoi> {
   void dispose() {
     _dongHo?.cancel();
     _henUp?.cancel();
+    _nhip.dispose();
+    _nhipGio.dispose();
     super.dispose();
   }
 
@@ -104,10 +120,13 @@ class _ManChoiState extends State<ManChoi> {
     if (_tamDung || _dangMoHop) return;
     final dv = DichVuGame.cua(context);
     _henUp?.cancel();
-    final sk = _van.cham(i);
+    var sk = SuKien.boQua;
+    _doi(() {
+      sk = _van.cham(i);
+      if (sk != SuKien.boQua) _vuaSai = sk == SuKien.khongKhop ? _van.choUp : const [];
+    });
     if (sk == SuKien.boQua) return;
     _chayDongHo();
-    setState(() => _vuaSai = sk == SuKien.khongKhop ? _van.choUp : const []);
     switch (sk) {
       case SuKien.latMot:
         dv.phanHoi.cham();
@@ -117,7 +136,7 @@ class _ManChoiState extends State<ManChoi> {
         dv.phanHoi.sai();
         _henUp = Timer(Duration(milliseconds: _c.choMs), () {
           if (!mounted) return;
-          setState(() {
+          _doi(() {
             _van.upLai();
             _vuaSai = const [];
           });
@@ -238,11 +257,16 @@ class _ManChoiState extends State<ManChoi> {
                   padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                   child: Column(children: [
                     // Chữ quá lớn ở đây làm thẻ 6x6 nhỏ dưới 48 dp.
-                    MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: widget.haiNguoi ? _bangHaiNguoi() : _thongTin()),
+                    RepaintBoundary(
+                      child: MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: 1.3,
+                        child: ListenableBuilder(listenable: Listenable.merge([_nhip, _nhipGio]), builder: (context, _) => widget.haiNguoi ? _bangHaiNguoi() : _thongTin()),
+                      ),
+                    ),
                     const SizedBox(height: 10),
-                    ThanhManh(tong: _c.soCap, xong: _van.soCapDaKhop),
+                    RepaintBoundary(child: ListenableBuilder(listenable: _nhip, builder: (_, _) => ThanhManh(tong: _c.soCap, xong: _van.soCapDaKhop))),
                     const SizedBox(height: 12),
-                    Expanded(child: LayoutBuilder(builder: (context, k) => _luoi(k.biggest))),
+                    Expanded(child: LayoutBuilder(builder: (context, k) => ListenableBuilder(listenable: _nhip, builder: (_, _) => _luoi(k.biggest)))),
                   ]),
                 ),
               ),

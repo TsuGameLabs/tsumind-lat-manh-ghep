@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -66,6 +67,7 @@ class _TheBaiState extends State<TheBai> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final mau = Theme.of(context).colorScheme;
+    final nen = NenGhep.mauNen(context, mauLung(widget.chuDe.id));
     final daKhop = widget.trangThai == TrangThaiThe.daKhop;
     final ngua = widget.trangThai != TrangThaiThe.up;
     return Semantics(
@@ -77,19 +79,43 @@ class _TheBaiState extends State<TheBai> with TickerProviderStateMixin {
           behavior: HitTestBehavior.opaque,
           onTapDown: ngua ? null : (_) => widget.khiCham(),
           child: RepaintBoundary(
-            child: AnimatedBuilder(
-              animation: Listenable.merge([_lat, _lac, _hoa]),
-              builder: (context, _) {
-                // Lật lên: qua đích một chút rồi về (nảy); úp xuống: êm, không nảy.
-                final t = (_lat.status == AnimationStatus.reverse ? Curves.easeInOut : const Cubic(0.35, 0.1, 0.3, 1.28)).transform(_lat.value);
-                final goc = t * pi;
-                final hienMat = goc > pi / 2;
-                final nhac = sin(_lat.value * pi); // 0 ở bàn, 1 khi thẻ dựng đứng
-                final lech = sin(_lac.value * pi * 4) * 6 * (1 - _lac.value);
-                final k = _hoa.isAnimating ? _hoa.value : 1.0;
-                final nay = daKhop && k < 0.4 ? sin(k / 0.4 * pi) * 0.12 : 0.0;
-                return LayoutBuilder(builder: (context, c) {
-                  final bo = BorderRadius.circular(boThe(c.biggest));
+            child: LayoutBuilder(builder: (context, c) {
+              final bo = BorderRadius.circular(boThe(c.biggest));
+              // Hai mặt dựng một lần cho mỗi trạng thái; hoạt ảnh chỉ đổi phép biến hình quanh chúng, không dựng lại chữ và tranh.
+              final lung = RepaintBoundary(child: ClipRRect(borderRadius: bo, child: MatLung(mau: mauLung(widget.chuDe.id))));
+              final mat = Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.rotationY(pi),
+                child: RepaintBoundary(
+                  child: Stack(fit: StackFit.expand, children: [
+                    VeMatThe(chuDe: widget.chuDe, chiSo: widget.mat),
+                    if (daKhop)
+                      Align(
+                        alignment: Alignment.topRight,
+                        child: Padding(
+                          padding: const EdgeInsets.all(3),
+                          child: DecoratedBox(
+                            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                            child: Icon(Icons.check_circle_rounded, size: 20, color: Colors.green.shade800),
+                          ),
+                        ),
+                      ),
+                  ]),
+                ),
+              );
+              return AnimatedBuilder(
+                animation: Listenable.merge([_lat, _lac, _hoa]),
+                builder: (context, _) {
+                  // Lật lên: qua đích một chút rồi về (nảy); úp xuống: êm, không nảy.
+                  final t = (_lat.status == AnimationStatus.reverse ? Curves.easeInOut : const Cubic(0.35, 0.1, 0.3, 1.28)).transform(_lat.value);
+                  final goc = t * pi;
+                  final nhac = sin(_lat.value * pi); // 0 ở bàn, 1 khi thẻ dựng đứng
+                  final lech = sin(_lac.value * pi * 4) * 6 * (1 - _lac.value);
+                  final k = _hoa.isAnimating ? _hoa.value : 1.0;
+                  final nay = daKhop && k < 0.4 ? sin(k / 0.4 * pi) * 0.12 : 0.0;
+                  // Nửa sau của hoạt ảnh khớp: thẻ thu nhỏ và mờ vào nền. Phủ màu nền lên thay vì giảm độ đục: cùng hình, không tốn lớp vẽ phụ.
+                  final lui = daKhop ? ((k - 0.5) / 0.3).clamp(0.0, 1.0) : 0.0;
+                  final co = (1 + 0.05 * nhac + nay) * (1 - 0.1 * Curves.easeOutBack.transform(lui));
                   return CustomPaint(
                     foregroundPainter: k < 1 ? _VeHoa(k, widget.mat) : null,
                     child: Transform(
@@ -97,47 +123,23 @@ class _TheBaiState extends State<TheBai> with TickerProviderStateMixin {
                       transform: Matrix4.translationValues(lech, -4 * nhac, 0)
                         ..setEntry(3, 2, 0.0012)
                         ..rotateY(goc)
-                        ..scaleByDouble(1 + 0.05 * nhac + nay, 1 + 0.05 * nhac + nay, 1, 1),
-                      child: AnimatedOpacity(
-                        duration: const Duration(milliseconds: 250),
-                        opacity: daKhop && k >= 0.5 ? 0.66 : 1,
-                        child: AnimatedScale(
-                          duration: widget.thoiLuongLat,
-                          curve: Curves.easeOutBack,
-                          scale: daKhop && k >= 0.5 ? 0.9 : 1,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              borderRadius: bo,
-                              boxShadow: [BoxShadow(color: mau.shadow.withValues(alpha: 0.26), blurRadius: 4 + 10 * nhac, offset: Offset(0, 2 + 6 * nhac))],
-                            ),
-                            child: hienMat
-                                ? Transform(
-                                    alignment: Alignment.center,
-                                    transform: Matrix4.rotationY(pi),
-                                    child: Stack(fit: StackFit.expand, children: [
-                                      VeMatThe(chuDe: widget.chuDe, chiSo: widget.mat),
-                                      if (daKhop)
-                                        Align(
-                                          alignment: Alignment.topRight,
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(3),
-                                            child: DecoratedBox(
-                                              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                                              child: Icon(Icons.check_circle_rounded, size: 20, color: Colors.green.shade800),
-                                            ),
-                                          ),
-                                        ),
-                                    ]),
-                                  )
-                                : ClipRRect(borderRadius: bo, child: CustomPaint(painter: VeMatLung(mauLung(widget.chuDe.id)), child: const SizedBox.expand())),
-                          ),
+                        ..scaleByDouble(co, co, 1, 1),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: bo,
+                          boxShadow: [BoxShadow(color: mau.shadow.withValues(alpha: 0.26 * (1 - 0.34 * lui)), blurRadius: 4 + 10 * nhac, offset: Offset(0, 2 + 6 * nhac))],
+                        ),
+                        child: DecoratedBox(
+                          position: DecorationPosition.foreground,
+                          decoration: BoxDecoration(borderRadius: bo, color: lui > 0 ? nen.withValues(alpha: 0.34 * lui) : null),
+                          child: goc > pi / 2 ? mat : lung,
                         ),
                       ),
                     ),
                   );
-                });
-              },
-            ),
+                },
+              );
+            }),
           ),
         ),
       ),
@@ -179,6 +181,51 @@ class _VeHoa extends CustomPainter {
 
   @override
   bool shouldRepaint(_VeHoa cu) => cu.t != t;
+}
+
+/// Mặt lưng vẽ sẵn thành một ảnh dùng chung cho mọi thẻ cùng cỡ: hoa văn có hơn năm mươi nét, vẽ lại cho cả bàn ở mỗi khung hình thì nặng.
+class MatLung extends StatelessWidget {
+  const MatLung({super.key, required this.mau});
+  final Color mau;
+
+  static (Color, int, int)? _khoa;
+  static ui.Image? _anh;
+
+  static ui.Image _ve(Color mau, int rong, int cao) {
+    final khoa = (mau, rong, cao);
+    if (_khoa == khoa) return _anh!;
+    final ghi = ui.PictureRecorder();
+    VeMatLung(mau).paint(Canvas(ghi), Size(rong.toDouble(), cao.toDouble()));
+    final tranh = ghi.endRecording();
+    _khoa = khoa;
+    // Ảnh cũ do bộ dọn rác thu: thẻ của màn đang đóng còn có thể dùng nó.
+    _anh = tranh.toImageSync(rong, cao);
+    tranh.dispose();
+    return _anh!;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Gấp rưỡi điểm ảnh thật để nét không nhoè khi thẻ nằm lệch nửa điểm ảnh hoặc đang nhấc lên.
+    final tiLe = MediaQuery.devicePixelRatioOf(context) * 1.5;
+    return LayoutBuilder(builder: (context, c) {
+      final rong = (c.maxWidth * tiLe).ceil(), cao = (c.maxHeight * tiLe).ceil();
+      if (rong <= 0 || cao <= 0) return const SizedBox();
+      return CustomPaint(painter: _VeAnh(_ve(mau, rong, cao)), child: const SizedBox.expand());
+    });
+  }
+}
+
+class _VeAnh extends CustomPainter {
+  const _VeAnh(this.anh);
+  final ui.Image anh;
+
+  @override
+  void paint(Canvas canvas, Size s) =>
+      canvas.drawImageRect(anh, Rect.fromLTWH(0, 0, anh.width.toDouble(), anh.height.toDouble()), Offset.zero & s, Paint()..filterQuality = FilterQuality.medium);
+
+  @override
+  bool shouldRepaint(_VeAnh cu) => cu.anh != anh;
 }
 
 /// Mặt lưng: viền giấy, nền màu in, vành trống đồng quanh mảnh ghép.
