@@ -54,6 +54,8 @@ ThemeData taoChuDe({required Brightness doSang, Color? mauNhan}) {
   return base.copyWith(
     scaffoldBackgroundColor: sang ? TokenTsuMind.nenSang : TokenTsuMind.nenToi,
     visualDensity: VisualDensity.standard,
+    // Mặc định trên Android là InkSparkle: shader riêng, lần chạm nút đầu tiên sau mỗi lần cài phải biên dịch, khựng khoảng 100 ms trên máy yếu.
+    splashFactory: InkRipple.splashFactory,
     materialTapTargetSize: MaterialTapTargetSize.padded,
     appBarTheme: AppBarTheme(
       backgroundColor: Colors.transparent,

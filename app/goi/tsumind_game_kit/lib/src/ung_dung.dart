@@ -10,6 +10,7 @@ import 'cap_nhat/man_khoa.dart';
 import 'chu_de.dart';
 import 'kho_luu.dart';
 import 'ky_luc.dart';
+import 'man_hinh.dart';
 import 'nen_tang.dart';
 
 /// Thông tin cố định của một game, dùng cho màn mở đầu, giới thiệu, hướng dẫn.
@@ -114,7 +115,7 @@ class _UngDungGameState extends State<UngDungGame> {
             child: con,
           )
         : con;
-    return cong == null ? trong : LopCongCapNhat(cong: cong, child: trong);
+    return cong == null ? trong : LopCongCapNhat(cong: cong, child: VeSanHopKetQua(child: trong));
   }
 
   @override

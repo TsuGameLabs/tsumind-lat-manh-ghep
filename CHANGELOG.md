@@ -11,6 +11,8 @@
 - Hình không còn khựng mỗi khi phát tiếng.
 - Chạm mượt hơn: mỗi lượt chỉ vẽ lại chỗ thay đổi.
 - Vào màn mới mượt hơn trên máy yếu.
+- Lần chạm nút đầu tiên sau khi cài không còn khựng.
+- Hộp kết quả hiện ra lần đầu không còn khựng.
 
 ## [1.2.0] - 02/01/2027
 

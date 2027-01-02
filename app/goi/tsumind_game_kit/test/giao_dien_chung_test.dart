@@ -52,4 +52,28 @@ void main() {
     expect(find.bySemanticsLabel('Scrim'), findsNothing);
     ngu.dispose();
   });
+
+  testWidgets('vẽ sẵn hộp kết quả: đúng một khung sau lúc mở, màn đang hiện không dựng lại', (t) async {
+    await t.pumpWidget(DichVuGame(
+      thongTin: tt,
+      noi: NoiLuuBoNho(),
+      caiDat: CaiDat(NoiLuuBoNho(), tt.id),
+      kyLuc: SoKyLuc(NoiLuuBoNho(), tt.id),
+      child: const MaterialApp(home: VeSanHopKetQua(child: Scaffold(body: Text('màn chính')))),
+    ));
+    final man = t.element(find.text('màn chính'));
+    expect(find.byType(HopKetQua), findsNothing);
+    await t.pump();
+    expect(find.byType(HopKetQua), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await t.pump();
+    expect(find.byType(HopKetQua), findsNothing);
+    expect(t.element(find.text('màn chính')), same(man));
+  });
+
+  test('chủ đề không dùng hiệu ứng chạm cần biên dịch shader', () {
+    for (final doSang in Brightness.values) {
+      expect(taoChuDe(doSang: doSang).splashFactory, InkRipple.splashFactory);
+    }
+  });
 }

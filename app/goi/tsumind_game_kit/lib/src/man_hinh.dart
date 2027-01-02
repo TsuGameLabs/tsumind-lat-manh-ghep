@@ -485,59 +485,146 @@ Future<LuaChonKetQua> moKetQua(
   final r = await showDialog<LuaChonKetQua>(
     context: context,
     barrierDismissible: false,
-    builder: (c) {
-      final tt = Theme.of(c).textTheme;
-      return AlertDialog(
-        scrollable: true,
-        title: Text(tieuDe, textAlign: TextAlign.center),
-        content: PhimChoiLai(khiChoiLai: () => Navigator.pop(c, LuaChonKetQua.choiLai), tuTieuDiem: true, child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (sao != null) HangSao(sao: sao, co: 44),
-            if (kyLucMoi) ...[
-              const SizedBox(height: 8),
-              Text('Kỷ lục mới!', style: tt.titleMedium?.copyWith(color: TokenTsuMind.thanhCong, fontWeight: FontWeight.w800)),
-            ],
-            const SizedBox(height: 16),
-            for (final (nhan, gt) in soLieu)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Row(children: [
-                  Expanded(child: Text(nhan, style: tt.bodyLarge)),
-                  const SizedBox(width: 12),
-                  Flexible(child: Text(gt, style: tt.titleMedium, textAlign: TextAlign.end)),
-                ]),
-              ),
-            const SizedBox(height: 20),
-            if (coCapTiep)
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () => Navigator.pop(c, LuaChonKetQua.capTiep),
-                  icon: const Icon(Icons.skip_next_rounded),
-                  label: const Text('Cấp tiếp theo'),
-                ),
-              ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: (coCapTiep ? OutlinedButton.icon : FilledButton.icon)(
-                onPressed: () => Navigator.pop(c, LuaChonKetQua.choiLai),
-                icon: const Icon(Icons.replay_rounded),
-                label: const Text('Chơi lại'),
-              ),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: TextButton(onPressed: () => Navigator.pop(c, LuaChonKetQua.veManChinh), child: const Text('Về màn chính')),
-            ),
-          ],
-        )),
-      );
-    },
+    builder: (c) => HopKetQua(
+      tieuDe: tieuDe,
+      sao: sao,
+      soLieu: soLieu,
+      kyLucMoi: kyLucMoi,
+      coCapTiep: coCapTiep,
+      khiChon: (chon) => Navigator.pop(c, chon),
+    ),
   );
   return r ?? LuaChonKetQua.veManChinh;
+}
+
+/// Thân hộp kết quả của [moKetQua].
+class HopKetQua extends StatelessWidget {
+  const HopKetQua({
+    super.key,
+    required this.tieuDe,
+    required this.sao,
+    required this.soLieu,
+    required this.khiChon,
+    this.kyLucMoi = false,
+    this.coCapTiep = false,
+  });
+
+  final String tieuDe;
+  final int? sao;
+  final List<(String, String)> soLieu;
+  final bool kyLucMoi;
+  final bool coCapTiep;
+  final void Function(LuaChonKetQua) khiChon;
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    return AlertDialog(
+      scrollable: true,
+      title: Text(tieuDe, textAlign: TextAlign.center),
+      content: PhimChoiLai(khiChoiLai: () => khiChon(LuaChonKetQua.choiLai), tuTieuDiem: true, child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (sao case final s?) HangSao(sao: s, co: 44),
+          if (kyLucMoi) ...[
+            const SizedBox(height: 8),
+            Text('Kỷ lục mới!', style: tt.titleMedium?.copyWith(color: TokenTsuMind.thanhCong, fontWeight: FontWeight.w800)),
+          ],
+          const SizedBox(height: 16),
+          for (final (nhan, gt) in soLieu)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(children: [
+                Expanded(child: Text(nhan, style: tt.bodyLarge)),
+                const SizedBox(width: 12),
+                Flexible(child: Text(gt, style: tt.titleMedium, textAlign: TextAlign.end)),
+              ]),
+            ),
+          const SizedBox(height: 20),
+          if (coCapTiep)
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => khiChon(LuaChonKetQua.capTiep),
+                icon: const Icon(Icons.skip_next_rounded),
+                label: const Text('Cấp tiếp theo'),
+              ),
+            ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: (coCapTiep ? OutlinedButton.icon : FilledButton.icon)(
+              onPressed: () => khiChon(LuaChonKetQua.choiLai),
+              icon: const Icon(Icons.replay_rounded),
+              label: const Text('Chơi lại'),
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: TextButton(onPressed: () => khiChon(LuaChonKetQua.veManChinh), child: const Text('Về màn chính')),
+          ),
+        ],
+      )),
+    );
+  }
+}
+
+/// Vẽ sẵn hộp kết quả một lần, nằm dưới màn [child], ngay sau khung hình đầu tiên. Lần đầu GPU gặp bóng đổ, lớp mờ và cỡ chữ của
+/// hộp này mất 25-40 ms trên máy yếu; làm lúc mở app thì cuối ván không còn khựng.
+class VeSanHopKetQua extends StatefulWidget {
+  const VeSanHopKetQua({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<VeSanHopKetQua> createState() => _VeSanHopKetQuaState();
+}
+
+class _VeSanHopKetQuaState extends State<VeSanHopKetQua> {
+  bool _dangVe = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() => _dangVe = true);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _dangVe = false);
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (_dangVe)
+          ExcludeSemantics(
+            child: ExcludeFocus(
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: 0.5,
+                  child: ColoredBox(
+                    color: Colors.black54,
+                    child: HopKetQua(
+                      tieuDe: 'Kết quả · Hoàn thành cấp 1234567890',
+                      sao: 2,
+                      kyLucMoi: true,
+                      coCapTiep: true,
+                      soLieu: const [('Thời gian', '0:12'), ('Điểm', '34567'), ('Chính xác', '89%')],
+                      khiChon: (_) {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        KeyedSubtree(key: const ValueKey('man'), child: widget.child),
+      ],
+    );
+  }
 }
 
 /// Phím tắt chơi lại trên Windows (F5, Ctrl+R) cho phần cây [child]; nền tảng khác thì trả nguyên [child].
